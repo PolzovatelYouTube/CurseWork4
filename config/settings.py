@@ -2,8 +2,10 @@ import os
 from pathlib import Path
 BASE_DIR = Path(__file__).resolve().parent.parent
 
+
 def env(name, default=""):
     return os.getenv(name, default)
+
 
 SECRET_KEY = env("DJANGO_SECRET_KEY", "unsafe-development-key")
 DEBUG = env("DJANGO_DEBUG", "1") == "1"
@@ -56,6 +58,8 @@ CELERY_BEAT_SCHEDULE = {"refresh-eco-metrics-daily": {"task": "apps.quality.task
 REST_FRAMEWORK = {"DEFAULT_PERMISSION_CLASSES": ["rest_framework.permissions.IsAuthenticated"], "DEFAULT_AUTHENTICATION_CLASSES": ["rest_framework.authentication.SessionAuthentication"]}
 DATA_VOLUME_BUDGET_BYTES = int(env("DATA_VOLUME_BUDGET_BYTES", "104857600"))
 FUZZY_MATCH_THRESHOLD = float(env("FUZZY_MATCH_THRESHOLD", "0.72"))
+MATCH_BLOCK_NAME_THRESHOLD = float(env("MATCH_BLOCK_NAME_THRESHOLD", "0.30"))
+MATCH_MAX_CANDIDATES_PER_RECORD = int(env("MATCH_MAX_CANDIDATES_PER_RECORD", "250"))
 STALE_DAYS = int(env("STALE_DAYS", "365"))
 ALLOW_PRIVATE_API_SOURCES = env("ALLOW_PRIVATE_API_SOURCES", "0") == "1"
 FILE_UPLOAD_MAX_MEMORY_SIZE = 5 * 1024 * 1024
