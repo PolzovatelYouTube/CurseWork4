@@ -12,7 +12,7 @@ from apps.audit.services import append_event
 from apps.quality.models import QualityIssue
 from apps.quality.normalizers import normalize_record
 from apps.quality.validators import valid_email, valid_inn, valid_kpp, valid_ogrn, valid_phone
-from .models import ImportBatch, SourceRecord
+from .models import DataSource, ImportBatch, SourceRecord
 
 ALIASES = {"наименование": "name", "название": "name", "инн": "inn", "кпп": "kpp", "огрн": "ogrn", "адрес": "address", "телефон": "phone", "email": "email", "e-mail": "email", "банковские реквизиты": "bank_details", "статус": "status", "дата обновления": "source_updated_at", "source_id": "source_record_id", "id": "source_record_id"}
 
@@ -34,11 +34,19 @@ def read_rows(file):
         dialect = csv.Sniffer().sniff(sample, delimiters=",;")
         yield from (_canonical_row(row) for row in csv.DictReader(io.StringIO(content), dialect=dialect))
     elif suffix == ".xlsx":
+        if not file.read(1):
+            raise ValueError("Файл XLSX пуст.")
+        file.seek(0)
         workbook = load_workbook(file, read_only=True, data_only=True)
-        sheet = workbook.active
-        headers = [str(x or "").strip() for x in next(sheet.iter_rows(values_only=True))]
-        for values in sheet.iter_rows(values_only=True):
-            yield _canonical_row(dict(zip(headers, values)))
+        try:
+            rows = workbook.active.iter_rows(values_only=True)
+            headers = [str(x or "").strip() for x in next(rows, ())]
+            for values in rows:
+                if all(value is None or str(value).strip() == "" for value in values):
+                    continue
+                yield _canonical_row(dict(zip(headers, values)))
+        finally:
+            workbook.close()
     elif suffix == ".json":
         payload = json.load(file)
         rows = payload.get("results", payload) if isinstance(payload, dict) else payload
@@ -60,32 +68,45 @@ def _date(value):
     try: return timezone.make_aware(datetime.fromisoformat(str(value).replace("Z", "+00:00"))) if datetime.fromisoformat(str(value).replace("Z", "+00:00")).tzinfo is None else datetime.fromisoformat(str(value).replace("Z", "+00:00"))
     except ValueError: return None
 
-@transaction.atomic
 def process_batch(batch_id):
-    batch = ImportBatch.objects.select_for_update().get(pk=batch_id)
-    batch.status, batch.started_at = ImportBatch.Status.PROCESSING, timezone.now()
-    batch.save(update_fields=["status", "started_at"])
-    valid_count = invalid_count = 0
-    try:
-        for row in read_rows(batch.file):
-            normalized = normalize_record(row)
-            errors = validate(normalized)
-            fingerprint = hashlib.sha256(json.dumps(normalized, ensure_ascii=False, sort_keys=True).encode()).hexdigest()
-            record = SourceRecord.objects.create(batch=batch, source=batch.source, source_record_id=row.get("source_record_id", ""), name=row.get("name", ""), inn=row.get("inn", ""), kpp=row.get("kpp", ""), ogrn=row.get("ogrn", ""), address=row.get("address", ""), phone=row.get("phone", ""), email=row.get("email", ""), bank_details={"raw": row.get("bank_details", "")} if row.get("bank_details") else {}, status=row.get("status", ""), source_updated_at=_date(row.get("source_updated_at")), normalized=normalized, raw_payload=row, fingerprint=fingerprint, is_valid=not errors, validation_errors=[message for _, _, message in errors])
-            QualityIssue.objects.bulk_create([QualityIssue(record=record, rule_code=code, field_name=field, severity=QualityIssue.Severity.ERROR, message=message) for code, field, message in errors])
-            if errors: invalid_count += 1
-            else: valid_count += 1
-        batch.row_count, batch.valid_count, batch.invalid_count = valid_count + invalid_count, valid_count, invalid_count
-        batch.status, batch.finished_at = ImportBatch.Status.COMPLETED, timezone.now()
-        batch.save()
-        append_event(actor=batch.uploaded_by, action="IMPORT_COMPLETED", entity_type="ImportBatch", entity_id=batch.id, after={"rows": batch.row_count, "valid": valid_count, "invalid": invalid_count, "sha256": batch.checksum_sha256})
-        from apps.suppliers.services import find_merge_candidates
-        find_merge_candidates(batch.id)
-    except Exception as exc:
-        batch.status, batch.error_message, batch.finished_at = ImportBatch.Status.FAILED, str(exc)[:2000], timezone.now()
-        batch.save()
-        append_event(actor=batch.uploaded_by, action="IMPORT_FAILED", entity_type="ImportBatch", entity_id=batch.id, after={"error": batch.error_message})
-        raise
+    failure = None
+    with transaction.atomic():
+        batch = ImportBatch.objects.select_for_update().get(pk=batch_id)
+        if batch.status == ImportBatch.Status.COMPLETED:
+            return
+        batch.status, batch.started_at = ImportBatch.Status.PROCESSING, timezone.now()
+        batch.save(update_fields=["status", "started_at"])
+        valid_count = invalid_count = 0
+        try:
+            with transaction.atomic():
+                for row in read_rows(batch.file):
+                    normalized = normalize_record(row)
+                    errors = validate(normalized)
+                    fingerprint = hashlib.sha256(json.dumps(normalized, ensure_ascii=False, sort_keys=True).encode()).hexdigest()
+                    record = SourceRecord.objects.create(batch=batch, source=batch.source, source_record_id=row.get("source_record_id", ""), name=row.get("name", ""), inn=row.get("inn", ""), kpp=row.get("kpp", ""), ogrn=row.get("ogrn", ""), address=row.get("address", ""), phone=row.get("phone", ""), email=row.get("email", ""), bank_details={"raw": row.get("bank_details", "")} if row.get("bank_details") else {}, status=row.get("status", ""), source_updated_at=_date(row.get("source_updated_at")), normalized=normalized, raw_payload=row, fingerprint=fingerprint, is_valid=not errors, validation_errors=[message for _, _, message in errors])
+                    QualityIssue.objects.bulk_create([QualityIssue(record=record, rule_code=code, field_name=field, severity=QualityIssue.Severity.ERROR, message=message) for code, field, message in errors])
+                    if errors: invalid_count += 1
+                    else: valid_count += 1
+                batch.row_count, batch.valid_count, batch.invalid_count = valid_count + invalid_count, valid_count, invalid_count
+                batch.error_message = ""
+                batch.status, batch.finished_at = ImportBatch.Status.COMPLETED, timezone.now()
+                batch.last_verified_at = batch.finished_at
+                batch.save()
+                DataSource.objects.filter(pk=batch.source_id).update(last_verified_at=batch.last_verified_at)
+                append_event(actor=batch.uploaded_by, action="IMPORT_COMPLETED", entity_type="ImportBatch", entity_id=batch.id, after={"rows": batch.row_count, "valid": valid_count, "invalid": invalid_count, "sha256": batch.checksum_sha256})
+                from apps.suppliers.services import find_merge_candidates
+                find_merge_candidates(batch.id)
+        except Exception as exc:
+            batch.refresh_from_db()
+            batch.status, batch.error_message, batch.finished_at = ImportBatch.Status.FAILED, str(exc)[:2000], timezone.now()
+            batch.save(update_fields=["status", "error_message", "finished_at"])
+            append_event(actor=batch.uploaded_by, action="IMPORT_FAILED", entity_type="ImportBatch", entity_id=batch.id, after={"error": batch.error_message})
+            failure = exc
+        finally:
+            batch.file.close()
+    if failure is not None:
+        raise failure
+
 
 def fetch_api_payload(url):
     import ipaddress

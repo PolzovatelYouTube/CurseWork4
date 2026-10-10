@@ -14,7 +14,10 @@ class DataSource(TimeStampedModel):
     endpoint_url = models.URLField(blank=True)
     active = models.BooleanField(default=True)
     last_accessed_at = models.DateTimeField(null=True, blank=True)
+    last_verified_at = models.DateTimeField(null=True, blank=True)
     retention_days = models.PositiveIntegerField(default=1095)
+    category = models.CharField(max_length=120, blank=True)
+    department = models.CharField(max_length=120, blank=True)
     def __str__(self):
         return self.name
 
@@ -37,6 +40,10 @@ class ImportBatch(TimeStampedModel):
     error_message = models.TextField(blank=True)
     started_at = models.DateTimeField(null=True, blank=True)
     finished_at = models.DateTimeField(null=True, blank=True)
+    source_created_at = models.DateTimeField(null=True, blank=True)
+    source_modified_at = models.DateTimeField(null=True, blank=True)
+    last_verified_at = models.DateTimeField(null=True, blank=True)
+    last_accessed_at = models.DateTimeField(null=True, blank=True)
     class Meta:
         constraints = [models.UniqueConstraint(fields=["source", "checksum_sha256"], name="unique_source_checksum")]
         permissions = [("run_import", "Can run data import")]
