@@ -1,0 +1,8 @@
+{% extends 'base.html' %}{% block content %}
+<h1>Резервирование и восстановление</h1>
+<p>Полная копия сохраняет БД проекта и файлы, инкрементальная — изменения и удаления относительно предыдущей успешной копии. Требуется PostgreSQL 17. Во время операции изменения заблокированы.</p>
+<p>Восстановление допускается только в заранее настроенную пустую отдельную БД и новый каталог файлов. Рабочая БД не перезаписывается. Перед запуском создайте отдельное окружение по протоколу.</p>
+<form method="post">{% csrf_token %}{{ form.as_p }}<button>Запустить операцию</button></form>
+<p><a href="{% url 'storage_status' %}" target="_blank" rel="noopener">Просмотр статуса во время операции</a></p>
+{% for job in page %}<article class="panel"><h2>{{ job.get_operation_display }} · {{ job.pk }}</h2><p>{{ job.get_state_display }} · автор {{ job.requested_by }} · {{ job.created_at|date:'d.m.Y H:i' }}</p><p>Родитель {{ job.parent_id|default_if_none:'Нет' }} · SHA-256 манифеста {{ job.manifest_sha256|default:'Не сформирован' }}</p>{% if job.error_message %}<p>{{ job.error_message }}</p>{% endif %}{% if job.report %}<dl>{% for key,value in job.report.items %}<dt>{{ key }}</dt><dd>{{ value }}</dd>{% endfor %}</dl>{% endif %}{% if job.state == 'running' %}<form method="post" action="{% url 'storage_recover' job.pk %}">{% csrf_token %}<label><input type="checkbox" name="acknowledge" value="yes" required>Проверить и завершить прерванную операцию</label><button>Согласовать статус</button></form>{% endif %}</article>{% empty %}<p>Операций пока нет.</p>{% endfor %}{% include 'common/pagination.html' %}
+{% endblock %}

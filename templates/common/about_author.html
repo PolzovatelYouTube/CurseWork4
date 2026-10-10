@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block title %}Об авторе — MasterData{% endblock %}
+{% block content %}
+<section class="panel">
+  <h1>Об авторе</h1>
+  <dl>
+    <dt>ФИО</dt><dd>{{ author.full_name }}</dd>
+    <dt>Группа</dt><dd>{{ author.group }}</dd>
+    <dt>Вуз</dt><dd>{{ author.university }}</dd>
+    <dt>Контакты</dt><dd>{{ author.contacts }}</dd>
+    <dt>Опыт</dt><dd>{{ author.experience }}</dd>
+    <dt>Даты работы над проектом</dt><dd>{{ author.work_dates }}</dd>
+  </dl>
+</section>
+{% endblock %}

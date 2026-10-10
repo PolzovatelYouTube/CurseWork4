@@ -7,6 +7,7 @@ from django.db import IntegrityError, transaction
 from django.db.models import Q
 from django.http import FileResponse, Http404
 from django.utils import timezone
+from django.views.decorators.http import require_POST
 from django.shortcuts import get_object_or_404, redirect, render
 from apps.audit.services import append_event
 from apps.common.permissions import role_required, ROLES, visible_imports, visible_sources, can_manage_data, has_role
@@ -29,6 +30,8 @@ def _queue_message(request, batch, retry=False):
 @role_required(*ROLES)
 def import_list(request):
     imports = visible_imports(request.user, ImportBatch.objects.select_related("source__owner", "uploaded_by"))
+    archived = request.GET.get("archive") == "1"
+    imports = imports.filter(archived_at__isnull=not archived)
     sorts = {"date": ("-created_at", "Новые сначала"), "name": ("original_name", "Название"), "size": ("size_bytes", "Объём ↑"), "-size": ("-size_bytes", "Объём ↓"), "access": ("-last_accessed_at", "Последнее обращение"), "status": ("status", "Статус")}
     form = CatalogFilter(request.GET, sorts=sorts)
     ordering = "-created_at"
@@ -41,10 +44,11 @@ def import_list(request):
         imports = filter_metadata(imports, data, "size_bytes", "last_accessed_at")
         ordering = sorts.get(data["sort"], (ordering, ""))[0]
     context = page_context(request, imports.order_by(ordering, "pk"), form)
+    context["archived"] = archived
     manager = can_manage_data(request.user)
     uploader = has_role(request.user, "Владелец данных", "Data Steward", "Администратор")
     for batch in context["page"]:
-        batch.can_retry = uploader and (manager or batch.source.owner_id == request.user.pk)
+        batch.can_retry = not batch.archived_at and uploader and (manager or batch.source.owner_id == request.user.pk)
     return render(request, "sources/import_list.html", context)
 
 @role_required("Владелец данных", "Data Steward", "Администратор")
@@ -75,9 +79,11 @@ def import_api(request, source_id):
     if request.method != "POST": return redirect("import_list")
     try:
         content, rows = fetch_api_payload(source.endpoint_url)
+        # Inventory and deletion verify the stored file, not the API wrapper/encoding.
+        content = json.dumps(rows, ensure_ascii=False).encode()
         digest = hashlib.sha256(content).hexdigest()
         batch = ImportBatch(source=source, uploaded_by=request.user, original_name=f"{source.code}.json", checksum_sha256=digest, size_bytes=len(content))
-        batch.file.save(f"{source.code}.json", ContentFile(json.dumps(rows, ensure_ascii=False).encode()), save=False)
+        batch.file.save(f"{source.code}.json", ContentFile(content), save=False)
         with transaction.atomic():
             batch.save()
         _queue_message(request, batch)
@@ -91,7 +97,7 @@ def retry_import(request, batch_id):
     if not _can_manage_source(request.user, batch.source):
         raise PermissionDenied("Можно повторять только собственный импорт.")
     if request.method == "POST":
-        if batch.status != ImportBatch.Status.FAILED or not batch.source.active:
+        if batch.archived_at or batch.status != ImportBatch.Status.FAILED or not batch.source.active:
             messages.error(request, "Повтор доступен только для неудачного импорта активного источника.")
         else:
             _queue_message(request, batch, retry=True)
@@ -136,12 +142,15 @@ def _record_access(batch, user, action):
 def batch_detail(request, batch_id):
     batch = get_object_or_404(visible_imports(request.user, ImportBatch.objects.select_related("source__owner", "uploaded_by")), pk=batch_id)
     can_edit = has_role(request.user, "Владелец данных", "Data Steward", "Администратор") and _can_manage_source(request.user, batch.source)
+    can_edit = can_edit and not batch.archived_at
     if request.method == "POST" and not can_edit:
         raise PermissionDenied
     form = BatchMetadataForm(request.POST if request.method == "POST" else None, instance=batch)
     if request.method == "POST" and form.is_valid():
         with transaction.atomic():
             current = ImportBatch.objects.select_for_update().get(pk=batch.pk)
+            if current.archived_at:
+                raise PermissionDenied("Архивный набор доступен только для чтения.")
             fields = ("source_created_at", "source_modified_at")
             before = {field: getattr(current, field).isoformat() if getattr(current, field) else None for field in fields}
             for field in fields:
@@ -152,14 +161,87 @@ def batch_detail(request, batch_id):
         return redirect("batch_detail", batch_id=batch.pk)
     if request.method == "GET":
         _record_access(batch, request.user, "IMPORT_VIEWED")
+    from .lifecycle import retention_preview
+    batch.retention_preview = retention_preview(batch, batch.source, timezone.now())
     from django.core.paginator import Paginator
     page = Paginator(batch.records.order_by("pk"), 30).get_page(request.GET.get("page"))
-    return render(request, "sources/detail.html", {"batch": batch, "page": page, "form": form, "can_edit": can_edit})
+    return render(request, "sources/detail.html", {"batch": batch, "page": page, "form": form, "can_edit": can_edit,
+        "can_restore": can_manage_data(request.user), "archive_actions": batch.archive_actions.order_by("-checked_at"),
+        "can_request_delete": has_role(request.user, "Владелец данных", "Data Steward", "Администратор")})
+
+
+@role_required(*ROLES)
+def retention_rules(request):
+    from .models import RetentionRule
+    return render(request, "sources/retention_rules.html", {"rules": RetentionRule.objects.order_by("category", "-version"),
+                                                          "can_manage": can_manage_data(request.user)})
+
+
+@role_required("Data Steward", "Администратор")
+def retention_rule_create(request):
+    from .forms import RetentionRuleForm
+    from .lifecycle import create_rule
+    form = RetentionRuleForm(request.POST if request.method == "POST" else None)
+    if request.method == "POST" and form.is_valid():
+        try:
+            create_rule(form, request.user)
+        except (ValidationError, IntegrityError) as exc:
+            form.add_error(None, " ".join(exc.messages) if isinstance(exc, ValidationError) else "Версия уже создана. Обновите форму и повторите.")
+        else:
+            return redirect("retention_rules")
+    return render(request, "common/edit.html", {"form": form, "heading": "Новая версия правила хранения"})
+
+
+@role_required("Data Steward", "Администратор")
+@require_POST
+def archive_check(request):
+    from kombu.exceptions import OperationalError
+    from .tasks import archive_expired
+    try:
+        archive_expired.delay()
+    except (OperationalError, OSError):
+        append_event(actor=request.user, action="ARCHIVE_QUEUE_FAILED", entity_type="RetentionRule", entity_id="all")
+        messages.error(request, "Очередь недоступна. Повторите проверку сроков позже.")
+    else:
+        append_event(actor=request.user, action="ARCHIVE_CHECK_REQUESTED", entity_type="RetentionRule", entity_id="all")
+        messages.success(request, "Проверка сроков отправлена. Результаты появятся в архивном каталоге и аудите.")
+    return redirect("retention_rules")
+
+
+@role_required("Data Steward", "Администратор")
+@require_POST
+def archive_restore(request, object_id, kind):
+    from apps.quality.models import FileAsset
+    from .lifecycle import restore_archive
+    get_object_or_404(FileAsset if kind == "asset" else ImportBatch, pk=object_id)
+    try:
+        restore_archive(object_id, request.user, asset=kind == "asset")
+    except ValidationError as exc:
+        messages.error(request, " ".join(exc.messages))
+    else:
+        messages.success(request, "Объект возвращён в активный каталог. При следующей проверке срока он может быть архивирован снова.")
+    return redirect("archive_copies" if kind == "asset" else "import_list")
+
+
+@role_required(*ROLES)
+def archive_copies(request):
+    from django.core.paginator import Paginator
+    from apps.quality.models import FileAsset
+    batches = visible_imports(request.user, ImportBatch.objects.all())
+    copies = FileAsset.objects.filter(batch__in=batches).select_related("batch__source").prefetch_related("archive_actions").order_by("-pk")
+    page = Paginator(copies, 30).get_page(request.GET.get("page"))
+    from .lifecycle import retention_preview
+    now = timezone.now()
+    for item in page:
+        item.retention_preview = retention_preview(item, item.batch.source, now, asset=True)
+    return render(request, "sources/archive_copies.html", {"page": page,
+                                                          "can_restore": can_manage_data(request.user),
+        "can_request_delete": has_role(request.user, "Владелец данных", "Data Steward", "Администратор")})
 
 @role_required(*ROLES)
 def batch_download(request, batch_id):
     batch = get_object_or_404(visible_imports(request.user, ImportBatch.objects.select_related("source")), pk=batch_id)
-    if not batch.file:
+    if not batch.file or batch.file_deleted_at:
         raise Http404("Файл отсутствует.")
     try:
         file = batch.file.open("rb")

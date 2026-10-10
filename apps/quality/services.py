@@ -5,7 +5,8 @@ import zlib
 from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.utils import timezone
-from apps.sources.models import ImportBatch, SourceRecord, DataSource
+from django.db.models import Q, Sum
+from apps.sources.models import ImportBatch, SourceRecord, DataSource, DeletionRequest
 from apps.suppliers.models import GoldenSupplier, MergeCandidate
 from .models import EcologySnapshot, MetricConfiguration, FileAsset
 from .normalizers import normalize_record
@@ -72,10 +73,11 @@ def measure_file(field):
 
 
 def inventory(batches, now, config):
+    from apps.sources.lifecycle import retention_basis, expiration
     objects = []
     seen = set()
     for batch in batches.order_by("pk"):
-        if not batch.file:
+        if not batch.file or batch.file_deleted_at:
             continue
         source = batch.source
         objects.append({"id": f"batch:{batch.pk}", "storage_key": batch.file.name, "file": batch.file,
@@ -84,8 +86,9 @@ def inventory(batches, now, config):
                         "department": source.department or "Не классифицировано", "created": batch.source_created_at,
                         "modified": batch.source_modified_at.isoformat() if batch.source_modified_at else None,
                         "verified": batch.last_verified_at.isoformat() if batch.last_verified_at else None,
-                        "accessed": batch.last_accessed_at, "retention_days": source.retention_days})
-    for asset in FileAsset.objects.filter(batch__in=batches).select_related("batch__source").order_by("pk"):
+                        "accessed": batch.last_accessed_at, "retention_days": retention_basis(source)["days"],
+                        "lifecycle": "archive" if batch.archived_at else "active"})
+    for asset in FileAsset.objects.filter(batch__in=batches, file_deleted_at__isnull=True).select_related("batch__source").order_by("pk"):
         source = asset.batch.source
         objects.append({"id": f"asset:{asset.pk}", "storage_key": asset.file.name, "file": asset.file,
                         "name": asset.name, "bytes": asset.size_bytes, "sha256": asset.checksum_sha256,
@@ -93,7 +96,8 @@ def inventory(batches, now, config):
                         "department": source.department or "Не классифицировано", "created": asset.source_created_at,
                         "modified": asset.source_modified_at.isoformat() if asset.source_modified_at else None,
                         "verified": asset.last_verified_at.isoformat() if asset.last_verified_at else None,
-                        "accessed": asset.last_accessed_at, "retention_days": asset.retention_days})
+                        "accessed": asset.last_accessed_at, "retention_days": retention_basis(source, asset.retention_days)["days"],
+                        "lifecycle": "archive" if asset.archived_at else "active"})
     unique = []
     for obj in objects:
         if obj["storage_key"] in seen:
@@ -102,7 +106,7 @@ def inventory(batches, now, config):
         unique.append(obj)
     objects = unique
     hashes = set()
-    distributions = {k: Counter() for k in ("kind", "category", "department", "role")}
+    distributions = {k: Counter() for k in ("kind", "category", "department", "role", "lifecycle")}
     ages = []
     counts = Counter()
     problematic = Counter()
@@ -127,7 +131,7 @@ def inventory(batches, now, config):
             age = (now - created).total_seconds() / 86400
             ages.append(age)
             if obj["retention_days"] is not None:
-                expired = age > obj["retention_days"]
+                expired = expiration(created, obj["retention_days"], now)[0] == "expired"
             else:
                 counts["unknown_retention"] += 1
         else:
@@ -237,9 +241,12 @@ def calculate_snapshot(records=None, batches=None, candidates=None, persist=True
         "bucket_estimates": {key: estimate(value, config) for key, value in metrics["byte_buckets"].items()},
         "physical_storage_bytes": None, "actually_freed_bytes": None,
         "limitations": ["Учтённые файлы, не физический объём PostgreSQL/Redis.",
-            "Неизвестные даты не подменяются временем импорта.", "Энергия и стоимость — оценки на 30 суток; реальные освобождённые байты не измерены.",
+            "Неизвестные даты не подменяются временем импорта.", "Стоимость и энергия — оценки на 30 суток. Удалённые файловые байты и изменение свободного места диска показываются отдельно в протоколе очистки.",
             "Файлы без доступного локального замера остаются в инвентаризации; сжимаемость известна лишь для измеренных объектов.",
             "Нет полной истории обращений: неизвестная дата не доказывает, что к файлу никогда не обращались."]})
+    deletions = DeletionRequest.objects.filter(state="done").filter(Q(batch__in=batches) | Q(asset__batch__in=batches))
+    metrics["deleted_file_bytes_known"] = deletions.aggregate(v=Sum("removed_bytes"))["v"] or 0
+    metrics["deletion_unknown_results"] = deletions.filter(removed_bytes__isnull=True).count()
     previous_rows = EcologySnapshot.objects.filter(owner=owner, methodology_version=METHOD).order_by("-created_at", "-pk")
     allowed = set(metrics["batch_ids"])
     previous = next((row for row in previous_rows if owner is None or set(row.metrics.get("batch_ids", [])).issubset(allowed)), None)

@@ -88,6 +88,10 @@ def asset_create(request):
         asset.last_verified_at = timezone.now()
         try:
             with transaction.atomic():
+                batch = ImportBatch.objects.select_for_update().get(pk=asset.batch_id)
+                if batch.archived_at:
+                    form.add_error("batch", "Архивный набор доступен только для чтения.")
+                    return render(request, "quality/form.html", {"form": form, "title": "Учёт отдельной копии файла"})
                 asset.save()
                 append_event(actor=request.user, action="FILE_ASSET_REGISTERED", entity_type="FileAsset", entity_id=asset.pk,
                              after={"batch_id": asset.batch_id, "name": asset.name, "role": asset.role,

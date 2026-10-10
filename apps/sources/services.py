@@ -72,6 +72,8 @@ def process_batch(batch_id):
     failure = None
     with transaction.atomic():
         batch = ImportBatch.objects.select_for_update().get(pk=batch_id)
+        if batch.archived_at:
+            return
         if batch.status == ImportBatch.Status.COMPLETED:
             return
         batch.status, batch.started_at = ImportBatch.Status.PROCESSING, timezone.now()
@@ -109,22 +111,57 @@ def process_batch(batch_id):
 
 
 def fetch_api_payload(url):
+    import http.client
     import ipaddress
     import socket
-    from urllib.parse import urlparse
-    import requests
-    parsed = urlparse(url)
-    if parsed.scheme not in {"http", "https"} or not parsed.hostname:
-        raise ValueError("Разрешены только корректные HTTP(S)-адреса.")
-    addresses = {item[4][0] for item in socket.getaddrinfo(parsed.hostname, parsed.port or (443 if parsed.scheme == "https" else 80), type=socket.SOCK_STREAM)}
-    if not settings.ALLOW_PRIVATE_API_SOURCES and any(ipaddress.ip_address(address).is_private or ipaddress.ip_address(address).is_loopback or ipaddress.ip_address(address).is_link_local for address in addresses):
-        raise ValueError("Частные и локальные адреса API запрещены.")
-    response = requests.get(url, timeout=(3, 15), allow_redirects=False, headers={"Accept": "application/json"})
-    response.raise_for_status()
-    if len(response.content) > 25 * 1024 * 1024:
-        raise ValueError("Ответ API превышает 25 МБ.")
-    data = response.json()
+    from urllib.parse import urlsplit
+    connection = None
+    limit = 25 * 1024 * 1024
+    try:
+        try:
+            parsed = urlsplit(url)
+            port = parsed.port or (443 if parsed.scheme == "https" else 80)
+        except ValueError:
+            raise ValueError("Некорректный адрес API.") from None
+        if (parsed.scheme not in {"http", "https"} or not parsed.hostname
+                or parsed.username is not None or parsed.password is not None
+                or parsed.fragment or any(ord(char) <= 32 or ord(char) == 127 for char in url)):
+            raise ValueError("Разрешены HTTP(S)-адреса без учётных данных и фрагмента.")
+        addresses = sorted({item[4][0] for item in socket.getaddrinfo(
+            parsed.hostname, port, type=socket.SOCK_STREAM)})
+        if not addresses or (not settings.ALLOW_PRIVATE_API_SOURCES and any(
+                not ipaddress.ip_address(address).is_global
+                or ipaddress.ip_address(address).is_multicast for address in addresses)):
+            raise ValueError("Непубличные адреса API запрещены.")
+        # Keep the original hostname for Host, TLS SNI and certificate validation,
+        # but connect only to a validated numeric address. No proxies or redirects.
+        connection_class = http.client.HTTPSConnection if parsed.scheme == "https" else http.client.HTTPConnection
+        connection = connection_class(parsed.hostname, port, timeout=3)
+
+        def pinned_connect(address, timeout=3, source_address=None):
+            return socket.create_connection((addresses[0], port), timeout, source_address)
+
+        connection._create_connection = pinned_connect
+        connection.connect()
+        connection.sock.settimeout(15)
+        path = parsed.path or "/"
+        if parsed.query:
+            path += "?" + parsed.query
+        connection.request("GET", path, headers={"Accept": "application/json"})
+        response = connection.getresponse()
+        if not 200 <= response.status < 300:
+            raise ValueError("API вернул недопустимый HTTP-статус.")
+        content = response.read(limit + 1)
+        if len(content) > limit:
+            raise ValueError("Ответ API превышает 25 МБ.")
+        data = json.loads(content)
+    except (OSError, http.client.HTTPException, UnicodeError, RecursionError) as exc:
+        # Do not expose endpoint URLs, query tokens or network exception details.
+        raise ValueError("API недоступен или вернул некорректный ответ.") from exc
+    finally:
+        if connection is not None:
+            connection.close()
     rows = data.get("results", data) if isinstance(data, dict) else data
-    if not isinstance(rows, list):
-        raise ValueError("API должен вернуть JSON-массив или объект с массивом results.")
-    return response.content, rows
+    if not isinstance(rows, list) or any(not isinstance(row, dict) for row in rows):
+        raise ValueError("API должен вернуть массив объектов или объект с массивом results.")
+    return content, rows

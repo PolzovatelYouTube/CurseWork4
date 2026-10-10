@@ -57,7 +57,7 @@ class InventoryAccessTests(TestCase):
         self.assertEqual(self.batch.updated_at, modified)
         response = self.client.get(reverse("batch_download", args=[self.batch.pk]))
         self.assertEqual(response.status_code, 200)
-        response.close()
+        self.assertEqual(b"".join(response.streaming_content), b"name,inn\nAlpha,7707083893\n")
         self.assertTrue(AuditEvent.objects.filter(action="IMPORT_DOWNLOADED").exists())
 
     def test_foreign_card_download_and_edit_are_denied_without_access_event(self):

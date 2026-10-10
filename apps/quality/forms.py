@@ -36,6 +36,11 @@ class ConfigurationForm(forms.ModelForm):
 
 
 class FileAssetForm(forms.ModelForm):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["batch"].queryset = self.fields["batch"].queryset.filter(archived_at__isnull=True)
+        self.fields["retention_days"].min_value = 1
+
     class Meta:
         model = FileAsset
         fields = ("batch", "file", "role", "source_created_at", "source_modified_at", "last_accessed_at", "retention_days")
@@ -51,6 +56,8 @@ class FileAssetForm(forms.ModelForm):
 
     def clean(self):
         data = super().clean()
+        if data.get("retention_days") is not None and data["retention_days"] <= 0:
+            self.add_error("retention_days", "Срок должен быть положительным.")
         for field in ("source_created_at", "source_modified_at", "last_accessed_at"):
             if data.get(field) and data[field] > timezone.now():
                 self.add_error(field, "Дата не может быть в будущем.")

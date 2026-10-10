@@ -1,0 +1,13 @@
+{% extends 'base.html' %}{% block content %}
+<h1>Запросы удаления</h1><p><a href="{% url 'import_list' %}?archive=1">Архив импортов</a> · <a href="{% url 'archive_copies' %}">Учтённые копии</a></p>
+<p>Удаляются только файлы. Записи, связи, версии и аудит сохраняются. Подтверждающий отличается от инициатора; исполнение доступно администратору.</p>
+{% for item in page %}<article class="panel"><h2>№{{ item.pk }} · {{ item.basis.name }}</h2>
+<p>{{ item.get_state_display }} · {{ item.reason }} · инициатор {{ item.requested_by }} · подтверждающий {{ item.confirmed_by|default:'Нет' }}</p>
+<p>Категория {{ item.basis.category }}; версия {{ item.basis.rule_version|default_if_none:'Срок источника/копии' }}; срок {{ item.basis.days }} суток; дата истечения {{ item.basis.deadline }}. SHA-256 {{ item.basis.sha256 }}; объём до удаления {{ item.basis.bytes }} байт.</p>
+<p>Удалено файловых байтов: {{ item.removed_bytes|default_if_none:'Не измерено' }}. Изменение свободного места диска: {{ item.intent.disk_free_delta|default_if_none:'Не измерено' }}; это отдельный замер, на который могут влиять другие процессы.</p>{% if item.error_message %}<p>{{ item.error_message }}</p>{% endif %}
+{% if item.can_confirm %}<form method="post" action="{% url 'deletion_confirm' item.pk %}">{% csrf_token %}<label><input type="checkbox" name="acknowledge" value="yes" required>Подтверждаю основание удаления файла</label><button>Подтвердить</button></form>{% endif %}
+{% if item.can_decide %}<form method="post" action="{% url 'deletion_reject' item.pk %}">{% csrf_token %}<button>Отклонить</button></form>{% endif %}
+{% if item.can_execute %}<form method="post" action="{% url 'deletion_execute' item.pk %}">{% csrf_token %}<label><input type="checkbox" name="acknowledge" value="yes" required>Разрешаю физическое удаление подтверждённого файла</label><button>Исполнить или повторить</button></form>{% endif %}
+{% if item.can_cancel %}<form method="post" action="{% url 'deletion_cancel' item.pk %}">{% csrf_token %}<button>Отменить запрос</button></form>{% endif %}
+</article>{% empty %}<p>Запросов нет.</p>{% endfor %}{% include 'common/pagination.html' %}
+{% endblock %}

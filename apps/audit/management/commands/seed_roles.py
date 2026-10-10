@@ -12,6 +12,9 @@ ROLE_PERMISSIONS["Владелец данных"] += ["add_datasource", "change_
 ROLE_PERMISSIONS["Аудитор"] += ["view_datasource", "view_sourcerecord", "view_goldensupplierversion", "view_qualityissue"]
 for role in ("Администратор", "Data Steward", "Аудитор"):
     ROLE_PERMISSIONS[role] += ["view_metricconfiguration", "view_fileasset"]
+    ROLE_PERMISSIONS[role] += ["view_retentionrule", "view_archiveaction"]
+    ROLE_PERMISSIONS[role] += ["view_deletionrequest"]
+ROLE_PERMISSIONS["Администратор"] += ["view_storagejob"]
 class Command(BaseCommand):
     help = "Создаёт проектные роли и назначает им разрешения"
     def handle(self, *args, **options):

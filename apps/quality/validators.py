@@ -7,6 +7,8 @@ def digits(value):
 
 def valid_inn(value):
     value = digits(value)
+    if not value or set(value) == {"0"}:
+        return False
     if len(value) == 10:
         return int(value[9]) == sum(int(value[i]) * k for i, k in enumerate((2,4,10,3,5,9,4,6,8))) % 11 % 10
     if len(value) == 12:
@@ -20,6 +22,8 @@ def valid_kpp(value):
 
 def valid_ogrn(value):
     value = digits(value)
+    if not value or set(value) == {"0"}:
+        return False
     if len(value) == 13:
         return int(value[-1]) == int(value[:-1]) % 11 % 10
     if len(value) == 15:

@@ -6,9 +6,13 @@ class ReadOnlyRoleAdmin(admin.ModelAdmin):
     actions = None
 
     def has_module_permission(self, request):
+        if self.model._meta.model_name == "storagejob":
+            return has_role(request.user, "Администратор")
         return has_role(request.user, *ROLES)
 
     def has_view_permission(self, request, obj=None):
+        if self.model._meta.model_name == "storagejob":
+            return has_role(request.user, "Администратор")
         if not has_role(request.user, *ROLES):
             return False
         return obj is None or self.get_queryset(request).filter(pk=obj.pk).exists()
@@ -28,6 +32,11 @@ class ReadOnlyRoleAdmin(admin.ModelAdmin):
     def get_queryset(self, request):
         rows = super().get_queryset(request)
         name = self.model._meta.model_name
+        if name == "storagejob":
+            return rows if has_role(request.user, "Администратор") else rows.none()
+        if name == "deletionrequest" and not can_view_all(request.user):
+            from django.db.models import Q
+            return rows.filter(Q(batch__source__owner=request.user) | Q(asset__batch__source__owner=request.user)) if has_role(request.user, "Владелец данных") else rows.none()
         if name == "datasource":
             return visible_sources(request.user, rows)
         if name == "importbatch":

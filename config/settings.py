@@ -15,6 +15,7 @@ INSTALLED_APPS = [
     "apps.sources", "apps.suppliers",
 ]
 MIDDLEWARE = [
+    "apps.sources.storage_guard.StorageBarrierMiddleware",
     "django.middleware.security.SecurityMiddleware", "whitenoise.middleware.WhiteNoiseMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware", "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware", "django.contrib.auth.middleware.AuthenticationMiddleware",
@@ -43,6 +44,12 @@ STATICFILES_DIRS = [BASE_DIR / "static"]
 STORAGES = {"staticfiles": {"BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage"}, "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"}}
 MEDIA_URL = "media/"
 MEDIA_ROOT = BASE_DIR / "media"
+BACKUP_ROOT = BASE_DIR / "backups"
+RESTORE_MEDIA_ROOT = BACKUP_ROOT / "restored-media"
+if env("RESTORE_POSTGRES_HOST"):
+    DATABASES["restore"] = {"ENGINE": "django.db.backends.postgresql", "NAME": env("RESTORE_POSTGRES_DB", "masterdata_restore"),
+        "HOST": env("RESTORE_POSTGRES_HOST"), "PORT": env("RESTORE_POSTGRES_PORT", "5432"),
+        "USER": env("RESTORE_POSTGRES_USER", "masterdata"), "PASSWORD": env("RESTORE_POSTGRES_PASSWORD", "masterdata")}
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 LOGIN_URL = "login"
 LOGIN_REDIRECT_URL = "dashboard"
@@ -53,6 +60,7 @@ CELERY_TASK_SERIALIZER = CELERY_RESULT_SERIALIZER = "json"
 CELERY_ACCEPT_CONTENT = ["json"]
 CELERY_TIMEZONE = TIME_ZONE
 CELERY_BEAT_SCHEDULE = {"refresh-eco-metrics-daily": {"task": "apps.quality.tasks.refresh_metrics", "schedule": 86400.0}}
+CELERY_BEAT_SCHEDULE["archive-expired-daily"] = {"task": "apps.sources.tasks.archive_expired", "schedule": 86400.0}
 REST_FRAMEWORK = {"DEFAULT_PERMISSION_CLASSES": ["rest_framework.permissions.IsAuthenticated"], "DEFAULT_AUTHENTICATION_CLASSES": ["rest_framework.authentication.SessionAuthentication"]}
 DATA_VOLUME_BUDGET_BYTES = int(env("DATA_VOLUME_BUDGET_BYTES", "104857600"))
 FUZZY_MATCH_THRESHOLD = float(env("FUZZY_MATCH_THRESHOLD", "0.72"))

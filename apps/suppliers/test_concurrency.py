@@ -1,7 +1,7 @@
 from concurrent.futures import ThreadPoolExecutor
 from threading import Barrier
 from django.contrib.auth import get_user_model
-from django.db import close_old_connections
+from django.db import close_old_connections, connections
 from django.test import TransactionTestCase, skipUnlessDBFeature
 from apps.sources.models import DataSource, ImportBatch, SourceRecord
 from .models import GoldenSupplier, GoldenSupplierVersion, MergeCandidate
@@ -27,7 +27,7 @@ class ConcurrentMergeTests(TransactionTestCase):
                 record.inn = inn
                 record.golden_record = GoldenSupplier.objects.create(name="Alpha", inn=inn, created_by=user, updated_by=user)
                 record.save(update_fields=["inn", "golden_record"])
-        candidate = MergeCandidate.objects.create(left_record=left, right_record=right)
+        candidate = MergeCandidate.objects.create(left_record=left, right_record=right, confidence=1)
         barrier = Barrier(2)
 
         def decide():
@@ -41,7 +41,7 @@ class ConcurrentMergeTests(TransactionTestCase):
                 except MergeCandidate.DoesNotExist:
                     return "already-decided"
             finally:
-                close_old_connections()
+                connections.close_all()
 
         with ThreadPoolExecutor(max_workers=2) as executor:
             results = list(executor.map(lambda _: decide(), range(2)))

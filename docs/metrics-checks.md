@@ -20,12 +20,12 @@
 docker compose build web worker beat
 docker compose run --rm --no-deps --entrypoint python web manage.py makemigrations --check --dry-run
 docker compose run --rm --no-deps --entrypoint python web manage.py check
-docker compose run --rm --no-deps --entrypoint python web manage.py test apps.quality apps.sources apps.suppliers apps.audit
+docker compose run --rm --no-deps --entrypoint /bin/sh web -c "python manage.py collectstatic --noinput && python manage.py test apps.quality apps.sources apps.suppliers apps.audit --settings=config.test_settings"
 ```
 
 Команды `run` выше обходят обычный entrypoint и не применяют миграции к рабочей БД перед тестами. `--no-deps` не запускает сервисы: PostgreSQL должен быть уже доступен пользователю. Django создаёт отдельную тестовую БД и применяет к ней миграции; файлы тестов размещаются во временных каталогах. Сеть/брокер в тестах импорта подменяются; метрики читают только локальные файлы.
 
-Для проверки интерфейса после принятия изменений отдельно применить миграции и обновить контейнеры стандартной процедурой проекта. Обычный entrypoint выполняет migrate и seed_roles при старте контейнера. Новые миграции: sources/0004_classification и quality/0003_metrics.
+Для проверки интерфейса после принятия изменений отдельно применить миграции и обновить контейнеры стандартной процедурой проекта. В Compose migrate и seed_roles выполняет одноразовый init; web собирает статику, worker/beat ждут init и не мигрируют БД. Новые миграции: sources/0004_classification и quality/0003_metrics.
 
 Подготовленные тесты проверяют арифметический пример E=64.25 и E=61.25 при равных весах; полный расчёт по четырём записям; пустые/неизвестные значения; повторную предметную валидацию вместо доверия старому is_valid; явные противоречия и будущие даты; gzip без изменения исходника; одинаковые физические пути; суммы распределений; retention; отсутствие двойного счёта (0.6 ГБ, 6 руб., 0.12 кВт·ч); защиту резервных копий от автоматических рекомендаций удаления; неизменяемость версии; права и аудит; смену владельца; CSV и JSON диаграмм при русской локали.
 

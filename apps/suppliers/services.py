@@ -5,7 +5,7 @@ from django.db.models import Q
 from django.core.exceptions import ValidationError
 from django.utils import timezone
 from apps.audit.services import append_event
-from apps.sources.models import SourceRecord
+from apps.sources.models import SourceRecord, ImportBatch
 from apps.quality.normalizers import normalize_record
 from apps.quality.validators import valid_inn
 from .models import GoldenSupplier, GoldenSupplierVersion, MergeCandidate
@@ -31,9 +31,9 @@ def match_score(left, right):
     return min(1.0, confidence), name_similarity, reasons
 
 def find_merge_candidates(batch_id):
-    current = SourceRecord.objects.filter(batch_id=batch_id)
+    current = SourceRecord.objects.filter(batch_id=batch_id, batch__archived_at__isnull=True)
     for left in current.iterator():
-        pool = SourceRecord.objects.filter(~Q(batch_id=batch_id) | Q(pk__gt=left.pk))
+        pool = SourceRecord.objects.filter(~Q(batch_id=batch_id) | Q(pk__gt=left.pk), batch__archived_at__isnull=True)
         for right in pool.iterator():
             a, b = sorted((left.pk, right.pk))
             confidence, name_similarity, reasons = match_score(left, right)
@@ -56,10 +56,16 @@ def approve_candidate(candidate_id, user, comment="", choices=None, survivor_id=
     pair_ids = (candidate.left_record_id, candidate.right_record_id)
     observed = dict(SourceRecord.objects.filter(pk__in=pair_ids).values_list("pk", "golden_record_id"))
     golden_ids = {value for value in observed.values() if value}
+    related_batches = SourceRecord.objects.filter(Q(pk__in=pair_ids) | Q(golden_record_id__in=golden_ids)).values_list("batch_id", flat=True)
+    locked_batches = list(ImportBatch.objects.select_for_update().filter(pk__in=related_batches).order_by("pk"))
+    if any(batch.archived_at for batch in locked_batches):
+        raise ValidationError("Решение заблокировано: связанные исходные записи находятся в архиве.")
     goldens = list(GoldenSupplier.objects.select_for_update().filter(pk__in=golden_ids).order_by("pk"))
     if any(golden.merged_into_id for golden in goldens):
         raise ValidationError("Связи эталонов изменились. Обновите список кандидатов.")
     records = {record.pk: record for record in SourceRecord.objects.select_for_update().filter(Q(pk__in=pair_ids) | Q(golden_record_id__in=golden_ids)).order_by("pk")}
+    if {record.batch_id for record in records.values()} - {batch.pk for batch in locked_batches}:
+        raise ValidationError("Состав связанных наборов изменился. Обновите список кандидатов.")
     left, right = records[candidate.left_record_id], records[candidate.right_record_id]
     if any(records[pk].golden_record_id != observed[pk] for pk in pair_ids):
         raise ValidationError("Связи записей изменились. Повторите решение после обновления страницы.")
@@ -139,6 +145,9 @@ def save_supplier(form, user, reason="Редактирование эталон�
 @transaction.atomic
 def reject_candidate(candidate_id, user, comment=""):
     candidate = MergeCandidate.objects.select_for_update().get(pk=candidate_id, state=MergeCandidate.State.PENDING)
+    batches = list(ImportBatch.objects.select_for_update().filter(pk__in=[candidate.left_record.batch_id, candidate.right_record.batch_id]).order_by("pk"))
+    if any(batch.archived_at for batch in batches):
+        raise ValidationError("Решение заблокировано: исходный набор находится в архиве.")
     candidate.state, candidate.decided_by, candidate.decided_at, candidate.comment = MergeCandidate.State.REJECTED, user, timezone.now(), comment
     candidate.save()
     append_event(actor=user, action="MERGE_REJECTED", entity_type="MergeCandidate", entity_id=candidate.id, after={"comment": comment})

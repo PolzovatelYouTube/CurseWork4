@@ -8,7 +8,7 @@ services:
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-masterdata}"]
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-masterdata} -d ${POSTGRES_DB:-masterdata}"]
       interval: 5s
       timeout: 5s
       retries: 10
@@ -22,15 +22,31 @@ services:
       interval: 5s
       timeout: 3s
       retries: 10
+  init:
+    build: .
+    env_file: .env
+    environment:
+      RUNTIME_PREPARATION: database
+    command: ["/bin/true"]
+    volumes:
+      - media_data:/app/media
+      - backup_data:/app/backups
+    depends_on:
+      db:
+        condition: service_healthy
   web:
     build: .
     env_file: .env
     ports:
       - "8000:8000"
+    environment:
+      RUNTIME_PREPARATION: static
     volumes:
       - media_data:/app/media
       - backup_data:/app/backups
     depends_on:
+      init:
+        condition: service_completed_successfully
       db:
         condition: service_healthy
       redis:
@@ -38,10 +54,15 @@ services:
   worker:
     build: .
     env_file: .env
+    environment:
+      RUNTIME_PREPARATION: none
     command: celery -A config worker -l INFO
     volumes:
       - media_data:/app/media
+      - backup_data:/app/backups
     depends_on:
+      init:
+        condition: service_completed_successfully
       db:
         condition: service_healthy
       redis:
@@ -49,14 +70,28 @@ services:
   beat:
     build: .
     env_file: .env
+    environment:
+      RUNTIME_PREPARATION: none
     command: celery -A config beat -l INFO
     depends_on:
+      init:
+        condition: service_completed_successfully
       db:
         condition: service_healthy
       redis:
         condition: service_healthy
+  restore-db:
+    image: postgres:17-alpine
+    profiles: ["restore"]
+    environment:
+      POSTGRES_DB: ${RESTORE_POSTGRES_DB:-masterdata_restore}
+      POSTGRES_USER: ${RESTORE_POSTGRES_USER:-masterdata}
+      POSTGRES_PASSWORD: ${RESTORE_POSTGRES_PASSWORD:-masterdata}
+    volumes:
+      - restore_data:/var/lib/postgresql/data
 volumes:
   postgres_data:
   redis_data:
   media_data:
   backup_data:
+  restore_data:

@@ -1,0 +1,90 @@
+# Separate synthetic environment. It does not mount the working project's volumes.
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: masterdata_defense
+      POSTGRES_USER: masterdata
+      POSTGRES_PASSWORD: defense-only
+    volumes: ["defense_db:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U masterdata -d masterdata_defense"]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+  restore-db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: masterdata_restore
+      POSTGRES_USER: masterdata
+      POSTGRES_PASSWORD: defense-only
+    volumes: ["defense_restore:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U masterdata -d masterdata_restore"]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+  redis:
+    image: redis:7.4-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+  web:
+    build: .
+    ports: ["18000:8000"]
+    environment: &runtime
+      DJANGO_DEBUG: "1"
+      DJANGO_SECRET_KEY: defense-synthetic-only
+      POSTGRES_HOST: db
+      POSTGRES_DB: masterdata_defense
+      POSTGRES_USER: masterdata
+      POSTGRES_PASSWORD: defense-only
+      REDIS_URL: redis://redis:6379/0
+      RESTORE_POSTGRES_HOST: restore-db
+      RESTORE_POSTGRES_DB: masterdata_restore
+      RESTORE_POSTGRES_USER: masterdata
+      RESTORE_POSTGRES_PASSWORD: defense-only
+      RUNTIME_PREPARATION: static
+    volumes: &files ["defense_media:/app/media", "defense_backups:/app/backups"]
+    depends_on:
+      init: {condition: service_completed_successfully}
+      db: {condition: service_healthy}
+      redis: {condition: service_healthy}
+      restore-db: {condition: service_healthy}
+  init:
+    build: .
+    command: ["/bin/true"]
+    environment:
+      <<: *runtime
+      RUNTIME_PREPARATION: database
+    volumes: *files
+    depends_on:
+      db: {condition: service_healthy}
+  worker:
+    build: .
+    command: celery -A config worker -l INFO
+    environment:
+      <<: *runtime
+      RUNTIME_PREPARATION: none
+    volumes: *files
+    depends_on:
+      init: {condition: service_completed_successfully}
+      db: {condition: service_healthy}
+      redis: {condition: service_healthy}
+  beat:
+    build: .
+    command: celery -A config beat -l INFO
+    environment:
+      <<: *runtime
+      RUNTIME_PREPARATION: none
+    depends_on:
+      init: {condition: service_completed_successfully}
+      db: {condition: service_healthy}
+      redis: {condition: service_healthy}
+volumes:
+  defense_db:
+  defense_restore:
+  defense_media:
+  defense_backups:

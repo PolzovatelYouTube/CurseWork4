@@ -8,7 +8,7 @@ from django.core.exceptions import ValidationError
 from django.shortcuts import get_object_or_404, redirect, render
 from apps.common.permissions import role_required, ROLES, visible_suppliers, visible_imports
 from apps.common.catalog import CatalogFilter, filter_metadata, page_context
-from apps.sources.models import ImportBatch
+from apps.sources.models import ImportBatch, SourceRecord
 from .forms import GoldenSupplierForm
 from .models import GoldenSupplier, MergeCandidate
 from .services import approve_candidate, reject_candidate, merge_fields, save_supplier
@@ -34,9 +34,13 @@ def supplier_list(request):
 
 @role_required("Data Steward", "Администратор")
 def candidates(request):
-    rows = list(MergeCandidate.objects.select_related("left_record__source", "right_record__source").filter(state=MergeCandidate.State.PENDING).order_by("-confidence")[:200])
+    rows = list(MergeCandidate.objects.select_related("left_record__source", "right_record__source", "left_record__batch", "right_record__batch").filter(state=MergeCandidate.State.PENDING).order_by("-confidence")[:200])
     for item in rows:
         item.fields_to_merge = merge_fields(item)
+        item.archive_blocked = bool(item.left_record.batch.archived_at or item.right_record.batch.archived_at)
+        if not item.archive_blocked:
+            goldens = {value for value in (item.left_record.golden_record_id, item.right_record.golden_record_id) if value}
+            item.archive_blocked = SourceRecord.objects.filter(golden_record_id__in=goldens, batch__archived_at__isnull=False).exists()
     return render(request, "suppliers/candidates.html", {"candidates": rows})
 
 @role_required("Data Steward", "Администратор")

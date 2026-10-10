@@ -74,6 +74,9 @@ class FileAsset(TimeStampedModel):
     last_verified_at = models.DateTimeField(null=True, blank=True)
     last_accessed_at = models.DateTimeField(null=True, blank=True)
     retention_days = models.PositiveIntegerField(null=True, blank=True)
+    archived_at = models.DateTimeField(null=True, blank=True)
+    archive_generation = models.PositiveIntegerField(default=0)
+    file_deleted_at = models.DateTimeField(null=True, blank=True)
     created_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
 class QualityIssue(TimeStampedModel):
     class Severity(models.TextChoices):

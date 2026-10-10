@@ -1,5 +1,5 @@
 from django.contrib import admin
-from .models import DataSource, ImportBatch, SourceRecord
+from .models import DataSource, ImportBatch, SourceRecord, RetentionRule, ArchiveAction, DeletionRequest, StorageJob
 from .forms import DataSourceForm
 from .metadata import save_source
 from apps.common.admin import ReadOnlyRoleAdmin
@@ -24,3 +24,7 @@ class DataSourceAdmin(ReadOnlyRoleAdmin):
 
 admin.site.register(ImportBatch, ReadOnlyRoleAdmin)
 admin.site.register(SourceRecord, ReadOnlyRoleAdmin)
+admin.site.register(RetentionRule, ReadOnlyRoleAdmin)
+admin.site.register(ArchiveAction, ReadOnlyRoleAdmin)
+admin.site.register(DeletionRequest, ReadOnlyRoleAdmin)
+admin.site.register(StorageJob, ReadOnlyRoleAdmin)

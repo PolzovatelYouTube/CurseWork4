@@ -21,7 +21,7 @@ class MergeConflictTests(TestCase):
         batch = ImportBatch.objects.create(source=self.source, uploaded_by=self.user, original_name="synthetic.csv", checksum_sha256="merge")
         self.left = SourceRecord.objects.create(source=self.source, batch=batch, name="Alpha", inn="7707083893", email="left@example.invalid", raw_payload={})
         self.right = SourceRecord.objects.create(source=self.source, batch=batch, name="Beta", inn="7707083893", email="right@example.invalid", raw_payload={})
-        self.candidate = MergeCandidate.objects.create(left_record=self.left, right_record=self.right)
+        self.candidate = MergeCandidate.objects.create(left_record=self.left, right_record=self.right, confidence=.9)
         self.choices = {"name": "right", "email": "left"}
 
     def assert_unchanged(self):

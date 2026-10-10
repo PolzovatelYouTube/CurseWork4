@@ -24,7 +24,7 @@ class SupplierManagementTests(TestCase):
         self.second = GoldenSupplier.objects.create(name="Beta", inn="500100732259", created_by=self.steward, updated_by=self.steward)
         self.left = self.record(self.source, self.first, "left")
         self.right = self.record(self.foreign, self.second, "right")
-        self.candidate = MergeCandidate.objects.create(left_record=self.left, right_record=self.right)
+        self.candidate = MergeCandidate.objects.create(left_record=self.left, right_record=self.right, confidence=.9)
         self.choices = {"name": "left", "inn": "right"}
 
     def record(self, source, golden, label):

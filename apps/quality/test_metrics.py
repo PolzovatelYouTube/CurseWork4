@@ -87,10 +87,11 @@ class MetricsTests(TestCase):
     def test_actual_control_records_and_saved_configuration(self, measured):
         self.control_records()
         snapshot = calculate_snapshot(owner=self.owner)
-        self.assertAlmostEqual(snapshot.ecology_index, 64.25)
+        # Both the zero identifier and the wrong checksum are invalid.
+        self.assertAlmostEqual(snapshot.ecology_index, 61.25)
         self.assertEqual(snapshot.metrics["record_counts"]["conflict"], 2)
         self.assertEqual(snapshot.metrics["record_counts"]["anomaly"], 1)
-        self.assertEqual(snapshot.metrics["record_counts"]["invalid"], 1)
+        self.assertEqual(snapshot.metrics["record_counts"]["invalid"], 2)
         self.assertEqual(snapshot.metrics["compression_ratio"], 2)
         self.assertEqual(snapshot.metrics["storage_estimate"]["cost_rub"], 10)
         self.assertAlmostEqual(snapshot.metrics["storage_estimate"]["energy_kwh"], .2)
@@ -98,7 +99,7 @@ class MetricsTests(TestCase):
         self.assertEqual(snapshot.configuration_values["weights"], self.config.weights)
         self.assertIsNone(snapshot.metrics["actually_freed_bytes"])
         actuality = next(item for item in snapshot.recommendations if item["action"] == "Актуализация")
-        self.assertAlmostEqual(actuality["forecast_index"], 74.25)
+        self.assertAlmostEqual(actuality["forecast_index"], 71.25)
         self.assertEqual(actuality["forecast_bytes"], snapshot.total_bytes)
         for rec in snapshot.recommendations:
             self.assertIsNone(rec["actual_freed_bytes"])
@@ -236,7 +237,7 @@ class MetricsTests(TestCase):
         self.assertEqual(len(chart["history"]), 30)
         self.assertIsInstance(chart["contributions"][0], float)
         self.assertContains(response, 'id="metrics-chart" type="application/json"')
-        self.assertContains(response, "64.25")
+        self.assertContains(response, "61.25")
         self.assertEqual(chart["history"][-1]["date"], response.context["snapshot"].metrics["measured_at"])
         report = self.client.get(reverse("report_csv"))
         rows = list(csv.reader(io.StringIO(report.content.decode("utf-8-sig")), delimiter=";"))

@@ -147,6 +147,17 @@ class ApiImportPermissionsTests(TestCase):
         self.roles(self.owner, "Владелец данных")
         self.assert_allowed()
 
+    def test_metadata_matches_stored_api_file_instead_of_response_wrapper(self):
+        import hashlib
+        self.roles(self.owner, "Владелец данных")
+        self.fetch.return_value = (b'{"results": [{"name": "Test"}], "meta": "wrapper"}', [{"name": "Тест"}])
+        self.assert_allowed()
+        batch = ImportBatch.objects.get()
+        with batch.file.open("rb") as file:
+            content = file.read()
+        self.assertEqual(batch.size_bytes, len(content))
+        self.assertEqual(batch.checksum_sha256, hashlib.sha256(content).hexdigest())
+
     def test_owner_cannot_import_other_source(self):
         self.roles(self.other, "Владелец данных")
         self.assert_denied_without_side_effects(self.url, 403)

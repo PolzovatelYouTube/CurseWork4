@@ -3,6 +3,7 @@ from django import template
 register = template.Library()
 
 LABELS = {
+    "lifecycle": "По состоянию хранения", "active": "Активные файлы", "archive": "Архивные файлы",
     "volume": "Объём", "redundancy": "Отсутствие дубликатов", "relevance": "Актуальность", "quality": "Качество",
     "kind": "По типу", "category": "По категории", "department": "По подразделению", "role": "По роли копии",
     "original": "Исходные наборы", "backup": "Резервные копии", "derived": "Производные копии",

@@ -9,6 +9,8 @@ from .services import process_batch
 def enqueue_import(batch_id, user, retry=False):
     with transaction.atomic():
         batch = ImportBatch.objects.select_for_update().get(pk=batch_id)
+        if batch.archived_at:
+            return False
         if retry and batch.status != ImportBatch.Status.FAILED:
             return False
         if batch.status not in (ImportBatch.Status.QUEUED, ImportBatch.Status.FAILED):
@@ -31,4 +33,31 @@ def enqueue_import(batch_id, user, retry=False):
 
 @shared_task(autoretry_for=(OSError,), retry_backoff=True, max_retries=3)
 def process_import(batch_id):
-    return process_batch(batch_id)
+    from .storage_guard import operation
+    with operation():
+        return process_batch(batch_id)
+
+
+@shared_task
+def archive_expired():
+    from .storage_guard import operation
+    with operation():
+        return _archive_expired()
+
+
+def _archive_expired():
+    from collections import Counter
+    from apps.quality.models import FileAsset
+    from .lifecycle import archive_object
+    now = timezone.now()
+    results = Counter()
+    for model, asset in ((ImportBatch, False), (FileAsset, True)):
+        for pk in model.objects.filter(archived_at__isnull=True).values_list("pk", flat=True).iterator():
+            results[archive_object(pk, asset=asset, now=now)] += 1
+    return dict(results)
+
+
+@shared_task
+def process_storage_job(job_id):
+    from .backups import run_storage_job
+    return run_storage_job(job_id)

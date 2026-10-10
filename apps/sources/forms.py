@@ -1,6 +1,7 @@
 from pathlib import Path
+from zipfile import BadZipFile, ZipFile
 from django import forms
-from .models import DataSource, ImportBatch
+from .models import DataSource, ImportBatch, RetentionRule
 from apps.common.permissions import visible_sources, can_manage_data
 class UploadForm(forms.Form):
     source = forms.ModelChoiceField(queryset=DataSource.objects.filter(active=True), label="Источник")
@@ -16,6 +17,22 @@ class UploadForm(forms.Form):
             raise forms.ValidationError("Поддерживаются только CSV и XLSX.")
         if file.size > 25 * 1024 * 1024:
             raise forms.ValidationError("Размер файла не должен превышать 25 МБ.")
+        if not file.size:
+            raise forms.ValidationError("Файл пуст.")
+        if Path(file.name).suffix.lower() == ".xlsx":
+            try:
+                with ZipFile(file) as archive:
+                    entries = archive.infolist()
+                    names = [entry.filename for entry in entries]
+                    if (len(entries) > 2000 or len(names) != len(set(names))
+                            or sum(entry.file_size for entry in entries) > 100 * 1024 * 1024
+                            or any(entry.flag_bits & 1 for entry in entries)
+                            or not {"[Content_Types].xml", "xl/workbook.xml"}.issubset(names)):
+                        raise forms.ValidationError("Недопустимая структура или распакованный размер XLSX.")
+            except BadZipFile:
+                raise forms.ValidationError("Файл не является корректным XLSX.")
+            finally:
+                file.seek(0)
         return file
 
 class DataSourceForm(forms.ModelForm):
@@ -48,3 +65,10 @@ class BatchMetadataForm(forms.ModelForm):
         if data.get("source_created_at") and data.get("source_modified_at") and data["source_created_at"] > data["source_modified_at"]:
             raise forms.ValidationError("Дата изменения раньше даты создания.")
         return data
+
+
+class RetentionRuleForm(forms.ModelForm):
+    class Meta:
+        model = RetentionRule
+        fields = ("category", "retention_days", "enabled", "reason")
+        labels = {"category": "Категория", "retention_days": "Срок, суток", "enabled": "Автоматическое архивирование", "reason": "Основание изменения"}

@@ -1,0 +1,7 @@
+source_id,name,inn,address,email,source_updated_at
+A1,Atlas,7707083893,North,atlas@example.invalid,2026-10-01T00:00:00+00:00
+A2,Atlas,7707083893,North,atlas@example.invalid,2026-10-01T00:00:00+00:00
+A3,Atlas,7707083893,South,atlas@example.invalid,2024-01-01T00:00:00+00:00
+B1,Zenith,7736050003,,collision@example.invalid,2026-10-01T00:00:00+00:00
+C1,Broken,0000000000,,collision@example.invalid,2027-01-01T00:00:00+00:00
+D1,,,,,

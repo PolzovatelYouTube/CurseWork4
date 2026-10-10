@@ -1,6 +1,6 @@
 import hashlib
 import json
-from django.db import transaction
+from django.db import connection, transaction
 from .models import AuditEvent
 
 def _canonical(value):
@@ -8,6 +8,10 @@ def _canonical(value):
 
 @transaction.atomic
 def append_event(*, actor, action, entity_type, entity_id, before=None, after=None, metadata=None):
+    if connection.vendor == "postgresql":
+        # Lock even an empty chain; locking the previous row alone is insufficient.
+        with connection.cursor() as cursor:
+            cursor.execute("SELECT pg_advisory_xact_lock(%s)", [70401620])
     previous = AuditEvent.objects.select_for_update().order_by("-id").first()
     previous_hash = previous.event_hash if previous else ""
     body = {"actor": getattr(actor, "pk", None), "action": action, "entity_type": entity_type, "entity_id": str(entity_id), "before": before, "after": after, "metadata": metadata or {}, "previous_hash": previous_hash}

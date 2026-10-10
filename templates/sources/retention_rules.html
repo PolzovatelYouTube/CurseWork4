@@ -1,0 +1,8 @@
+{% extends 'base.html' %}{% block content %}
+<h1>Правила хранения</h1>
+<p>Срок отсчитывается от создания в источнике. Неизвестная дата исключает автоматическое архивирование. Последняя версия категории применяется при следующей проверке; старые решения сохраняются.</p>
+<p><a href="{% url 'import_list' %}?archive=1">Архив импортов</a> · <a href="{% url 'archive_copies' %}">Учтённые копии и их архив</a></p>
+{% if can_manage %}<a href="{% url 'retention_rule_create' %}">Создать новую версию</a><form method="post" action="{% url 'archive_check' %}">{% csrf_token %}<button>Проверить сроки сейчас</button></form>{% endif %}
+<table><tr><th>Категория</th><th>Версия</th><th>Срок, суток</th><th>Включено</th><th>Основание</th><th>Автор</th><th>Дата</th></tr>
+{% for rule in rules %}<tr><td>{{ rule.category }}</td><td>{{ rule.version }}</td><td>{{ rule.retention_days }}</td><td>{{ rule.enabled|yesno:'Да,Нет' }}</td><td>{{ rule.reason }}</td><td>{{ rule.created_by }}</td><td>{{ rule.created_at|date:'d.m.Y H:i' }}</td></tr>{% empty %}<tr><td colspan="7">Правил категорий нет. Применяется срок источника или отдельный срок копии.</td></tr>{% endfor %}</table>
+{% endblock %}
