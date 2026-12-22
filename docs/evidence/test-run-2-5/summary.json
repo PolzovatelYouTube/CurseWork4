@@ -1,0 +1,53 @@
+{
+  "tests_run": 164,
+  "passed": 164,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "unique_test_ids": 164,
+  "app_counts": {
+    "sources": 101,
+    "suppliers": 32,
+    "quality": 24,
+    "audit": 7
+  },
+  "module_counts": {
+    "apps.sources.test_backups": 11,
+    "apps.sources.test_deletion": 8,
+    "apps.sources.test_inventory": 16,
+    "apps.sources.test_lifecycle": 10,
+    "apps.sources.test_security": 12,
+    "apps.sources.tests": 44,
+    "apps.suppliers.test_management": 11,
+    "apps.suppliers.tests": 19,
+    "apps.quality.test_author": 3,
+    "apps.quality.test_experiment": 1,
+    "apps.quality.test_metrics": 15,
+    "apps.audit.tests": 3,
+    "apps.suppliers.test_concurrency": 2,
+    "apps.quality.tests": 5,
+    "apps.audit.test_concurrency": 1,
+    "apps.audit.test_runtime": 3
+  },
+  "suite_seconds_from_log": 34.773,
+  "runner_seconds_including_database_setup_teardown": 39.45903242999975,
+  "dataset_sha256": "232ca1ba395c0d6ac649646295ffd0df0255db3826269cc57b27f25e317634bc",
+  "dataset_bytes": 429,
+  "experiment_json_equals_log": true,
+  "backup_test_ids": [
+    "apps.sources.test_backups.PostgreSQLBackupTests.test_corrupt_database_component_refuses_before_target_changes",
+    "apps.sources.test_backups.PostgreSQLBackupTests.test_corrupt_file_and_broken_parent_are_rejected",
+    "apps.sources.test_backups.PostgreSQLBackupTests.test_full_backup_restores_without_incremental_links",
+    "apps.sources.test_backups.PostgreSQLBackupTests.test_full_two_increments_restore_records_links_files_sequences_and_audit",
+    "apps.sources.test_backups.PostgreSQLBackupTests.test_incompatible_version_and_extra_table_are_refused",
+    "apps.sources.test_backups.PostgreSQLBackupTests.test_working_database_and_nonempty_target_are_refused"
+  ],
+  "source_files_hashed": 106,
+  "artifacts_sha256": {
+    "tests.log": "90c5570c289b02b56bed622f99e6b8e27879fda707f33e66360a8f89e3e9f8cc",
+    "tests.json": "d9d2c81bf8f3c1644b41b16e22e226afe73722326166eb7eb2220af84e74c1ff",
+    "experiment.json": "b3f25ef6e4b0aa12f8d7d8411e7450e64dac92075c9f99e95f6a06cdd17425a1",
+    "environment.json": "86408c7443677bc33c53c166d3670339062dcdd122dcff18efef6be59ceac424",
+    "execution.json": "04836c83f20b988c2b6ec640a672cb7523aab61438a6507edd1f02749eef190c"
+  }
+}

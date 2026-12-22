@@ -1,0 +1,3012 @@
+{
+  "calculated_at_utc": "2026-10-19T13:40:40.369237+00:00",
+  "status": "offline_recalculation_of_saved_states_no_new_database_trial",
+  "database_access": false,
+  "source_data_changed": false,
+  "new_application_test_runs": 0,
+  "git_head": "d7a5f95e3140dd692de025dc45fe353b4a8ebcc1",
+  "input_sha256": {
+    "docs/evidence/synthetic-demo-2026-10-11/verification.json": "356e94ff5bffb041b0d63602fd5756b4beebfa16961e7011ba430c28f9a623e1",
+    "docs/evidence/synthetic-demo-2026-10-11/import-result.json": "056bf50712aef7d9bb13529c6e276710d2c7acab898f6d3d760f9cca934462e8",
+    "docs/fixtures/synthetic-demo-2026-10-11/ground-truth.json": "d8c1355d2db7023625229ad322db6bb6ebf90ebdd8a3eb29979745f59a7bdc82",
+    "docs/evidence/test-run-2-5/experiment.json": "b3f25ef6e4b0aa12f8d7d8411e7450e64dac92075c9f99e95f6a06cdd17425a1",
+    "docs/evidence/results-2-6-expanded.json": "1d3bee5f91dbc11b770bbb9b42b3498997d2d3e97dacefd3b215673fb268309d",
+    "apps/quality/services.py": "5782d19a9374c5735ce1b6a3b570b9981ad06501615886fe0426e0fbd716b8ff",
+    "docs/fixtures/experiment-suppliers.csv": "232ca1ba395c0d6ac649646295ffd0df0255db3826269cc57b27f25e317634bc",
+    "docs/fixtures/ui-conflict-demo.csv": "9b2166f1ce5953cde3e2394c1d11226be1b1b454c40668a320c0468b2ffb8ab0",
+    "docs/fixtures/synthetic-demo-2026-10-11/erp-synthetic.xlsx": "4bf962664e124709c2069bf9c8c4cfc0f5bcb64eea0aae1ae50ae89482916de3",
+    "docs/fixtures/synthetic-demo-2026-10-11/procurement-synthetic.xlsx": "dea1b1af10bbb99c4f0bc05f00272337e3bc2c363bc43c7409bf877b25148501",
+    "docs/fixtures/synthetic-demo-2026-10-11/accounting-synthetic.xlsx": "e5b46c72ef99bdf193eabe97653c0072167f35edd5d34d8e20a75da84bcfa1e5",
+    "docs/evidence/revision-2026-10-19/calculate-sensitivity.py": "adc6907d2cca0e79c0f1794642d132647bb05c4fad6db7b9f589d68e0cad3f1e",
+    "config/settings.py": "1ade74b63e1cbe54bdbc988394749846db4bf3330afbbe1fb9cddf96a22ca028"
+  },
+  "date_interpretation": "Naive source dates use Europe/Moscow (UTC+3 in fixture range); aware dates converted to UTC.",
+  "sensitivity_rule": "One weight at a time times 0.8/1.2, normalize group to one; equal external weights; budget and each period times 0.8/1/1.2; half-day up.",
+  "six_row_file": {
+    "bytes": 429,
+    "sha256": "232ca1ba395c0d6ac649646295ffd0df0255db3826269cc57b27f25e317634bc",
+    "review_claim_439_bytes_confirmed": false
+  },
+  "main_98": {
+    "label": "fixed_saved_98_SourceRecord",
+    "rows": 98,
+    "bytes": 28951,
+    "measured_at": "2026-10-11T19:53:41.079715+00:00",
+    "variant_count": 27,
+    "baseline": {
+      "index": 84.33259322010741,
+      "exact_index_fraction": "86660550603/1027604480",
+      "scores": {
+        "volume": 0.9997239017486572,
+        "redundancy": 0.8469387755102041,
+        "relevance": 0.6632653061224489,
+        "quality": 0.8724489795918368
+      }
+    },
+    "index_min": 83.64005235057424,
+    "index_max": 85.08284582876836,
+    "variants": [
+      {
+        "case": "baseline",
+        "changed_parameter": "none",
+        "factor": 1,
+        "parameters": {
+          "weights": {
+            "volume": 0.15,
+            "quality": 0.4,
+            "relevance": 0.2,
+            "redundancy": 0.25
+          },
+          "quality_weights": {
+            "anomaly": 0.1,
+            "invalid": 0.3,
+            "conflict": 0.2,
+            "incomplete": 0.4
+          },
+          "volume_budget_bytes": 104857600,
+          "stale_days": 365,
+          "unused_days": 365
+        },
+        "counts": {
+          "stale": 14,
+          "anomaly": 8,
+          "current": 65,
+          "invalid": 19,
+          "conflict": 20,
+          "duplicate": 15,
+          "incomplete": 5,
+          "future_date": 8,
+          "unknown_date": 11,
+          "unknown_fingerprint": 0,
+          "zero_identifier_anomaly": 1
+        },
+        "index": 84.33259322010741,
+        "exact_index_fraction": "86660550603/1027604480",
+        "scores": {
+          "volume": 0.9997239017486572,
+          "redundancy": 0.8469387755102041,
+          "relevance": 0.6632653061224489,
+          "quality": 0.8724489795918368
+        },
+        "delta_from_baseline_points": 0.0,
+        "file_diagnostics": {
+          "unused": 0,
+          "unknown_access": 0,
+          "future_access": 0,
+          "files": 6,
+          "unused_ratio": 0.0
+        },
+        "saved_8_row_comparison_same_t": {
+          "index": 78.87490358352662,
+          "addition_delta_points": 5.457689636580795,
+          "interpretation": "composition_change_from_8_to_98_rows_not_cleanup_effect"
+        }
+      },
+      {
+        "case": "equal_external",
+        "changed_parameter": "weights",
+        "factor": null,
+        "parameters": {
+          "weights": {
+            "volume": 0.25,
+            "quality": 0.25,
+            "relevance": 0.25,
+            "redundancy": 0.25
+          },
+          "quality_weights": {
+            "anomaly": 0.1,
+            "invalid": 0.3,
+            "conflict": 0.2,
+            "incomplete": 0.4
+          },
+          "volume_budget_bytes": 104857600,
+          "stale_days": 365,
+          "unused_days": 365
+        },
+        "counts": {
+          "stale": 14,
+          "anomaly": 8,
+          "current": 65,
+          "invalid": 19,
+          "conflict": 20,
+          "duplicate": 15,
+          "incomplete": 5,
+          "future_date": 8,
+          "unknown_date": 11,
+          "unknown_fingerprint": 0,
+          "zero_identifier_anomaly": 1
+        },
+        "index": 84.55942407432867,
+        "exact_index_fraction": "17378728601/205520896",
+        "scores": {
+          "volume": 0.9997239017486572,
+          "redundancy": 0.8469387755102041,
+          "relevance": 0.6632653061224489,
+          "quality": 0.8724489795918368
+        },
+        "delta_from_baseline_points": 0.22683085422126226,
+        "file_diagnostics": {
+          "unused": 0,
+          "unknown_access": 0,
+          "future_access": 0,
+          "files": 6,
+          "unused_ratio": 0.0
+        },
+        "saved_8_row_comparison_same_t": {
+          "index": 80.93733930587769,
+          "addition_delta_points": 3.622084768450989,
+          "interpretation": "composition_change_from_8_to_98_rows_not_cleanup_effect"
+        }
+      },
+      {
+        "case": "weights_volume_0.8",
+        "changed_parameter": "weights.volume",
+        "factor": 0.8,
+        "parameters": {
+          "weights": {
+            "volume": 0.12371134020618557,
+            "quality": 0.41237113402061853,
+            "relevance": 0.20618556701030927,
+            "redundancy": 0.25773195876288657
+          },
+          "quality_weights": {
+            "anomaly": 0.1,
+            "invalid": 0.3,
+            "conflict": 0.2,
+            "incomplete": 0.4
+          },
+          "volume_budget_bytes": 104857600,
+          "stale_days": 365,
+          "unused_days": 365
+        },
+        "counts": {
+          "stale": 14,
+          "anomaly": 8,
+          "current": 65,
+          "invalid": 19,
+          "conflict": 20,
+          "duplicate": 15,
+          "incomplete": 5,
+          "future_date": 8,
+          "unknown_date": 11,
+          "unknown_fingerprint": 0,
+          "zero_identifier_anomaly": 1
+        },
+        "index": 83.84888815965097,
+        "exact_index_fraction": "430817465579381417862199157/5138022400000000000000000",
+        "scores": {
+          "volume": 0.9997239017486572,
+          "redundancy": 0.8469387755102041,
+          "relevance": 0.6632653061224489,
+          "quality": 0.8724489795918368
+        },
+        "delta_from_baseline_points": -0.4837050604564439,
+        "file_diagnostics": {
+          "unused": 0,
+          "unknown_access": 0,
+          "future_access": 0,
+          "files": 6,
+          "unused_ratio": 0.0
+        },
+        "saved_8_row_comparison_same_t": {
+          "index": 78.22156996579514,
+          "addition_delta_points": 5.627318193855828,
+          "interpretation": "composition_change_from_8_to_98_rows_not_cleanup_effect"
+        }
+      },
+      {
+        "case": "weights_volume_1.2",
+        "changed_parameter": "weights.volume",
+        "factor": 1.2,
+        "parameters": {
+          "weights": {
+            "volume": 0.17475728155339806,
+            "quality": 0.3883495145631068,
+            "relevance": 0.1941747572815534,
+            "redundancy": 0.24271844660194175
+          },
+          "quality_weights": {
+            "anomaly": 0.1,
+            "invalid": 0.3,
+            "conflict": 0.2,
+            "incomplete": 0.4
+          },
+          "volume_budget_bytes": 104857600,
+          "stale_days": 365,
+          "unused_days": 365
+        },
+        "counts": {
+          "stale": 14,
+          "anomaly": 8,
+          "current": 65,
+          "invalid": 19,
+          "conflict": 20,
+          "duplicate": 15,
+          "incomplete": 5,
+          "future_date": 8,
+          "unknown_date": 11,
+          "unknown_fingerprint": 0,
+          "zero_identifier_anomaly": 1
+        },
+        "index": 84.78812128675085,
+        "exact_index_fraction": "217821633212621361401517303/2569011200000000000000000",
+        "scores": {
+          "volume": 0.9997239017486572,
+          "redundancy": 0.8469387755102041,
+          "relevance": 0.6632653061224489,
+          "quality": 0.8724489795918368
+        },
+        "delta_from_baseline_points": 0.4555280666434385,
+        "file_diagnostics": {
+          "unused": 0,
+          "unknown_access": 0,
+          "future_access": 0,
+          "files": 6,
+          "unused_ratio": 0.0
+        },
+        "saved_8_row_comparison_same_t": {
+          "index": 79.49017893226402,
+          "addition_delta_points": 5.297942354486835,
+          "interpretation": "composition_change_from_8_to_98_rows_not_cleanup_effect"
+        }
+      },
+      {
+        "case": "weights_quality_0.8",
+        "changed_parameter": "weights.quality",
+        "factor": 0.8,
+        "parameters": {
+          "weights": {
+            "volume": 0.16304347826086957,
+            "quality": 0.34782608695652173,
+            "relevance": 0.21739130434782608,
+            "redundancy": 0.2717391304347826
+          },
+          "quality_weights": {
+            "anomaly": 0.1,
+            "invalid": 0.3,
+            "conflict": 0.2,
+            "incomplete": 0.4
+          },
+          "volume_budget_bytes": 104857600,
+          "stale_days": 365,
+          "unused_days": 365
+        },
+        "counts": {
+          "stale": 14,
+          "anomaly": 8,
+          "current": 65,
+          "invalid": 19,
+          "conflict": 20,
+          "duplicate": 15,
+          "incomplete": 5,
+          "future_date": 8,
+          "unknown_date": 11,
+          "unknown_fingerprint": 0,
+          "zero_identifier_anomaly": 1
+        },
+        "index": 84.07934932975294,
+        "exact_index_fraction": "432001580233695644382998757/5138022400000000000000000",
+        "scores": {
+          "volume": 0.9997239017486572,
+          "redundancy": 0.8469387755102041,
+          "relevance": 0.6632653061224489,
+          "quality": 0.8724489795918368
+        },
+        "delta_from_baseline_points": -0.2532438903544687,
+        "file_diagnostics": {
+          "unused": 0,
+          "unknown_access": 0,
+          "future_access": 0,
+          "files": 6,
+          "unused_ratio": 0.0
+        },
+        "saved_8_row_comparison_same_t": {
+          "index": 79.32054737339848,
+          "addition_delta_points": 4.758801956354461,
+          "interpretation": "composition_change_from_8_to_98_rows_not_cleanup_effect"
+        }
+      },
+      {
+        "case": "weights_quality_1.2",
+        "changed_parameter": "weights.quality",
+        "factor": 1.2,
+        "parameters": {
+          "weights": {
+            "volume": 0.1388888888888889,
+            "quality": 0.4444444444444444,
+            "relevance": 0.18518518518518517,
+            "redundancy": 0.23148148148148148
+          },
+          "quality_weights": {
+            "anomaly": 0.1,
+            "invalid": 0.3,
+            "conflict": 0.2,
+            "incomplete": 0.4
+          },
+          "volume_budget_bytes": 104857600,
+          "stale_days": 365,
+          "unused_days": 365
+        },
+        "counts": {
+          "stale": 14,
+          "anomaly": 8,
+          "current": 65,
+          "invalid": 19,
+          "conflict": 20,
+          "duplicate": 15,
+          "incomplete": 5,
+          "future_date": 8,
+          "unknown_date": 11,
+          "unknown_fingerprint": 0,
+          "zero_identifier_anomaly": 1
+        },
+        "index": 84.54831949707602,
+        "exact_index_fraction": "43441115945833331329813009/513802240000000000000000",
+        "scores": {
+          "volume": 0.9997239017486572,
+          "redundancy": 0.8469387755102041,
+          "relevance": 0.6632653061224489,
+          "quality": 0.8724489795918368
+        },
+        "delta_from_baseline_points": 0.2157262769686099,
+        "file_diagnostics": {
+          "unused": 0,
+          "unknown_access": 0,
+          "future_access": 0,
+          "files": 6,
+          "unused_ratio": 0.0
+        },
+        "saved_8_row_comparison_same_t": {
+          "index": 78.49528109585798,
+          "addition_delta_points": 6.053038401218046,
+          "interpretation": "composition_change_from_8_to_98_rows_not_cleanup_effect"
+        }
+      },
+      {
+        "case": "weights_relevance_0.8",
+        "changed_parameter": "weights.relevance",
+        "factor": 0.8,
+        "parameters": {
+          "weights": {
+            "volume": 0.15625,
+            "quality": 0.4166666666666667,
+            "relevance": 0.16666666666666666,
+            "redundancy": 0.2604166666666667
+          },
+          "quality_weights": {
+            "anomaly": 0.1,
+            "invalid": 0.3,
+            "conflict": 0.2,
+            "incomplete": 0.4
+          },
+          "volume_budget_bytes": 104857600,
+          "stale_days": 365,
+          "unused_days": 365
+        },
+        "counts": {
+          "stale": 14,
+          "anomaly": 8,
+          "current": 65,
+          "invalid": 19,
+          "conflict": 20,
+          "duplicate": 15,
+          "incomplete": 5,
+          "future_date": 8,
+          "unknown_date": 11,
+          "unknown_fingerprint": 0,
+          "zero_identifier_anomaly": 1
+        },
+        "index": 85.08284582876836,
+        "exact_index_fraction": "853823374460856172869/10035200000000000000",
+        "scores": {
+          "volume": 0.9997239017486572,
+          "redundancy": 0.8469387755102041,
+          "relevance": 0.6632653061224489,
+          "quality": 0.8724489795918368
+        },
+        "delta_from_baseline_points": 0.7502526086609436,
+        "file_diagnostics": {
+          "unused": 0,
+          "unknown_access": 0,
+          "future_access": 0,
+          "files": 6,
+          "unused_ratio": 0.0
+        },
+        "saved_8_row_comparison_same_t": {
+          "index": 79.55719123284022,
+          "addition_delta_points": 5.525654595928131,
+          "interpretation": "composition_change_from_8_to_98_rows_not_cleanup_effect"
+        }
+      },
+      {
+        "case": "weights_relevance_1.2",
+        "changed_parameter": "weights.relevance",
+        "factor": 1.2,
+        "parameters": {
+          "weights": {
+            "volume": 0.14423076923076922,
+            "quality": 0.38461538461538464,
+            "relevance": 0.23076923076923078,
+            "redundancy": 0.2403846153846154
+          },
+          "quality_weights": {
+            "anomaly": 0.1,
+            "invalid": 0.3,
+            "conflict": 0.2,
+            "incomplete": 0.4
+          },
+          "volume_budget_bytes": 104857600,
+          "stale_days": 365,
+          "unused_days": 365
+        },
+        "counts": {
+          "stale": 14,
+          "anomaly": 8,
+          "current": 65,
+          "invalid": 19,
+          "conflict": 20,
+          "duplicate": 15,
+          "incomplete": 5,
+          "future_date": 8,
+          "unknown_date": 11,
+          "unknown_fingerprint": 0,
+          "zero_identifier_anomaly": 1
+        },
+        "index": 83.64005235057424,
+        "exact_index_fraction": "214872231257211546395183061/2569011200000000000000000",
+        "scores": {
+          "volume": 0.9997239017486572,
+          "redundancy": 0.8469387755102041,
+          "relevance": 0.6632653061224489,
+          "quality": 0.8724489795918368
+        },
+        "delta_from_baseline_points": -0.6925408695331754,
+        "file_diagnostics": {
+          "unused": 0,
+          "unknown_access": 0,
+          "future_access": 0,
+          "files": 6,
+          "unused_ratio": 0.0
+        },
+        "saved_8_row_comparison_same_t": {
+          "index": 78.24509959954482,
+          "addition_delta_points": 5.394952751029422,
+          "interpretation": "composition_change_from_8_to_98_rows_not_cleanup_effect"
+        }
+      },
+      {
+        "case": "weights_redundancy_0.8",
+        "changed_parameter": "weights.redundancy",
+        "factor": 0.8,
+        "parameters": {
+          "weights": {
+            "volume": 0.15789473684210525,
+            "quality": 0.42105263157894735,
+            "relevance": 0.21052631578947367,
+            "redundancy": 0.21052631578947367
+          },
+          "quality_weights": {
+            "anomaly": 0.1,
+            "invalid": 0.3,
+            "conflict": 0.2,
+            "incomplete": 0.4
+          },
+          "volume_budget_bytes": 104857600,
+          "stale_days": 365,
+          "unused_days": 365
+        },
+        "counts": {
+          "stale": 14,
+          "anomaly": 8,
+          "current": 65,
+          "invalid": 19,
+          "conflict": 20,
+          "duplicate": 15,
+          "incomplete": 5,
+          "future_date": 8,
+          "unknown_date": 11,
+          "unknown_fingerprint": 0,
+          "zero_identifier_anomaly": 1
+        },
+        "index": 84.31357825532251,
+        "exact_index_fraction": "17328202147999998958286813/205520896000000000000000",
+        "scores": {
+          "volume": 0.9997239017486572,
+          "redundancy": 0.8469387755102041,
+          "relevance": 0.6632653061224489,
+          "quality": 0.8724489795918368
+        },
+        "delta_from_baseline_points": -0.019014964784901167,
+        "file_diagnostics": {
+          "unused": 0,
+          "unknown_access": 0,
+          "future_access": 0,
+          "files": 6,
+          "unused_ratio": 0.0
+        },
+        "saved_8_row_comparison_same_t": {
+          "index": 78.42095114055432,
+          "addition_delta_points": 5.892627114768189,
+          "interpretation": "composition_change_from_8_to_98_rows_not_cleanup_effect"
+        }
+      },
+      {
+        "case": "weights_redundancy_1.2",
+        "changed_parameter": "weights.redundancy",
+        "factor": 1.2,
+        "parameters": {
+          "weights": {
+            "volume": 0.14285714285714285,
+            "quality": 0.38095238095238093,
+            "relevance": 0.19047619047619047,
+            "redundancy": 0.2857142857142857
+          },
+          "quality_weights": {
+            "anomaly": 0.1,
+            "invalid": 0.3,
+            "conflict": 0.2,
+            "incomplete": 0.4
+          },
+          "volume_budget_bytes": 104857600,
+          "stale_days": 365,
+          "unused_days": 365
+        },
+        "counts": {
+          "stale": 14,
+          "anomaly": 8,
+          "current": 65,
+          "invalid": 19,
+          "conflict": 20,
+          "duplicate": 15,
+          "incomplete": 5,
+          "future_date": 8,
+          "unknown_date": 11,
+          "unknown_fingerprint": 0,
+          "zero_identifier_anomaly": 1
+        },
+        "index": 84.34979723586517,
+        "exact_index_fraction": "86678229526666662261102497/1027604480000000000000000",
+        "scores": {
+          "volume": 0.9997239017486572,
+          "redundancy": 0.8469387755102041,
+          "relevance": 0.6632653061224489,
+          "quality": 0.8724489795918368
+        },
+        "delta_from_baseline_points": 0.017204015757755542,
+        "file_diagnostics": {
+          "unused": 0,
+          "unknown_access": 0,
+          "future_access": 0,
+          "files": 6,
+          "unused_ratio": 0.0
+        },
+        "saved_8_row_comparison_same_t": {
+          "index": 79.28562246050153,
+          "addition_delta_points": 5.0641747753636395,
+          "interpretation": "composition_change_from_8_to_98_rows_not_cleanup_effect"
+        }
+      },
+      {
+        "case": "quality_weights_anomaly_0.8",
+        "changed_parameter": "quality_weights.anomaly",
+        "factor": 0.8,
+        "parameters": {
+          "weights": {
+            "volume": 0.15,
+            "quality": 0.4,
+            "relevance": 0.2,
+            "redundancy": 0.25
+          },
+          "quality_weights": {
+            "anomaly": 0.08163265306122448,
+            "invalid": 0.30612244897959184,
+            "conflict": 0.20408163265306123,
+            "incomplete": 0.40816326530612246
+          },
+          "volume_budget_bytes": 104857600,
+          "stale_days": 365,
+          "unused_days": 365
+        },
+        "counts": {
+          "stale": 14,
+          "anomaly": 8,
+          "current": 65,
+          "invalid": 19,
+          "conflict": 20,
+          "duplicate": 15,
+          "incomplete": 5,
+          "future_date": 8,
+          "unknown_date": 11,
+          "unknown_fingerprint": 0,
+          "zero_identifier_anomaly": 1
+        },
+        "index": 84.2951088385997,
+        "exact_index_fraction": "528698922635697344963/6272000000000000000",
+        "scores": {
+          "volume": 0.9997239017486572,
+          "redundancy": 0.8469387755102041,
+          "relevance": 0.6632653061224489,
+          "quality": 0.8715118700541441
+        },
+        "delta_from_baseline_points": -0.03748438150770994,
+        "file_diagnostics": {
+          "unused": 0,
+          "unknown_access": 0,
+          "future_access": 0,
+          "files": 6,
+          "unused_ratio": 0.0
+        },
+        "saved_8_row_comparison_same_t": {
+          "index": 78.76265868556743,
+          "addition_delta_points": 5.532450153032272,
+          "interpretation": "composition_change_from_8_to_98_rows_not_cleanup_effect"
+        }
+      },
+      {
+        "case": "quality_weights_anomaly_1.2",
+        "changed_parameter": "quality_weights.anomaly",
+        "factor": 1.2,
+        "parameters": {
+          "weights": {
+            "volume": 0.15,
+            "quality": 0.4,
+            "relevance": 0.2,
+            "redundancy": 0.25
+          },
+          "quality_weights": {
+            "anomaly": 0.11764705882352941,
+            "invalid": 0.29411764705882354,
+            "conflict": 0.19607843137254902,
+            "incomplete": 0.39215686274509803
+          },
+          "volume_budget_bytes": 104857600,
+          "stale_days": 365,
+          "unused_days": 365
+        },
+        "counts": {
+          "stale": 14,
+          "anomaly": 8,
+          "current": 65,
+          "invalid": 19,
+          "conflict": 20,
+          "duplicate": 15,
+          "incomplete": 5,
+          "future_date": 8,
+          "unknown_date": 11,
+          "unknown_fingerprint": 0,
+          "zero_identifier_anomaly": 1
+        },
+        "index": 84.36860762586971,
+        "exact_index_fraction": "2645799535147274239823/31360000000000000000",
+        "scores": {
+          "volume": 0.9997239017486572,
+          "redundancy": 0.8469387755102041,
+          "relevance": 0.6632653061224489,
+          "quality": 0.8733493397358943
+        },
+        "delta_from_baseline_points": 0.03601440576230175,
+        "file_diagnostics": {
+          "unused": 0,
+          "unknown_access": 0,
+          "future_access": 0,
+          "files": 6,
+          "unused_ratio": 0.0
+        },
+        "saved_8_row_comparison_same_t": {
+          "index": 78.9827467207815,
+          "addition_delta_points": 5.385860905088208,
+          "interpretation": "composition_change_from_8_to_98_rows_not_cleanup_effect"
+        }
+      },
+      {
+        "case": "quality_weights_invalid_0.8",
+        "changed_parameter": "quality_weights.invalid",
+        "factor": 0.8,
+        "parameters": {
+          "weights": {
+            "volume": 0.15,
+            "quality": 0.4,
+            "relevance": 0.2,
+            "redundancy": 0.25
+          },
+          "quality_weights": {
+            "anomaly": 0.10638297872340426,
+            "invalid": 0.2553191489361702,
+            "conflict": 0.2127659574468085,
+            "incomplete": 0.425531914893617
+          },
+          "volume_budget_bytes": 104857600,
+          "stale_days": 365,
+          "unused_days": 365
+        },
+        "counts": {
+          "stale": 14,
+          "anomaly": 8,
+          "current": 65,
+          "invalid": 19,
+          "conflict": 20,
+          "duplicate": 15,
+          "incomplete": 5,
+          "future_date": 8,
+          "unknown_date": 11,
+          "unknown_fingerprint": 0,
+          "zero_identifier_anomaly": 1
+        },
+        "index": 84.50193755358548,
+        "exact_index_fraction": "378568680240062958073/4480000000000000000",
+        "scores": {
+          "volume": 0.9997239017486572,
+          "redundancy": 0.8469387755102041,
+          "relevance": 0.6632653061224489,
+          "quality": 0.8766825879287885
+        },
+        "delta_from_baseline_points": 0.16934433347806532,
+        "file_diagnostics": {
+          "unused": 0,
+          "unknown_access": 0,
+          "future_access": 0,
+          "files": 6,
+          "unused_ratio": 0.0
+        },
+        "saved_8_row_comparison_same_t": {
+          "index": 78.84298868990959,
+          "addition_delta_points": 5.658948863675889,
+          "interpretation": "composition_change_from_8_to_98_rows_not_cleanup_effect"
+        }
+      },
+      {
+        "case": "quality_weights_invalid_1.2",
+        "changed_parameter": "quality_weights.invalid",
+        "factor": 1.2,
+        "parameters": {
+          "weights": {
+            "volume": 0.15,
+            "quality": 0.4,
+            "relevance": 0.2,
+            "redundancy": 0.25
+          },
+          "quality_weights": {
+            "anomaly": 0.09433962264150944,
+            "invalid": 0.33962264150943394,
+            "conflict": 0.18867924528301888,
+            "incomplete": 0.37735849056603776
+          },
+          "volume_budget_bytes": 104857600,
+          "stale_days": 365,
+          "unused_days": 365
+        },
+        "counts": {
+          "stale": 14,
+          "anomaly": 8,
+          "current": 65,
+          "invalid": 19,
+          "conflict": 20,
+          "duplicate": 15,
+          "incomplete": 5,
+          "future_date": 8,
+          "unknown_date": 11,
+          "unknown_fingerprint": 0,
+          "zero_identifier_anomaly": 1
+        },
+        "index": 84.1824199432495,
+        "exact_index_fraction": "2639960689420304208591/31360000000000000000",
+        "scores": {
+          "volume": 0.9997239017486572,
+          "redundancy": 0.8469387755102041,
+          "relevance": 0.6632653061224489,
+          "quality": 0.868694647670389
+        },
+        "delta_from_baseline_points": -0.15017327685791315,
+        "file_diagnostics": {
+          "unused": 0,
+          "unknown_access": 0,
+          "future_access": 0,
+          "files": 6,
+          "unused_ratio": 0.0
+        },
+        "saved_8_row_comparison_same_t": {
+          "index": 78.90320547031907,
+          "addition_delta_points": 5.279214472930434,
+          "interpretation": "composition_change_from_8_to_98_rows_not_cleanup_effect"
+        }
+      },
+      {
+        "case": "quality_weights_conflict_0.8",
+        "changed_parameter": "quality_weights.conflict",
+        "factor": 0.8,
+        "parameters": {
+          "weights": {
+            "volume": 0.15,
+            "quality": 0.4,
+            "relevance": 0.2,
+            "redundancy": 0.25
+          },
+          "quality_weights": {
+            "anomaly": 0.10416666666666667,
+            "invalid": 0.3125,
+            "conflict": 0.16666666666666666,
+            "incomplete": 0.4166666666666667
+          },
+          "volume_budget_bytes": 104857600,
+          "stale_days": 365,
+          "unused_days": 365
+        },
+        "counts": {
+          "stale": 14,
+          "anomaly": 8,
+          "current": 65,
+          "invalid": 19,
+          "conflict": 20,
+          "duplicate": 15,
+          "incomplete": 5,
+          "future_date": 8,
+          "unknown_date": 11,
+          "unknown_fingerprint": 0,
+          "zero_identifier_anomaly": 1
+        },
+        "index": 84.46014424051558,
+        "exact_index_fraction": "2648670123382568358607/31360000000000000000",
+        "scores": {
+          "volume": 0.9997239017486572,
+          "redundancy": 0.8469387755102041,
+          "relevance": 0.6632653061224489,
+          "quality": 0.8756377551020408
+        },
+        "delta_from_baseline_points": 0.12755102040816269,
+        "file_diagnostics": {
+          "unused": 0,
+          "unknown_access": 0,
+          "future_access": 0,
+          "files": 6,
+          "unused_ratio": 0.0
+        },
+        "saved_8_row_comparison_same_t": {
+          "index": 79.47907025019327,
+          "addition_delta_points": 4.981073990322301,
+          "interpretation": "composition_change_from_8_to_98_rows_not_cleanup_effect"
+        }
+      },
+      {
+        "case": "quality_weights_conflict_1.2",
+        "changed_parameter": "quality_weights.conflict",
+        "factor": 1.2,
+        "parameters": {
+          "weights": {
+            "volume": 0.15,
+            "quality": 0.4,
+            "relevance": 0.2,
+            "redundancy": 0.25
+          },
+          "quality_weights": {
+            "anomaly": 0.09615384615384616,
+            "invalid": 0.28846153846153844,
+            "conflict": 0.23076923076923078,
+            "incomplete": 0.38461538461538464
+          },
+          "volume_budget_bytes": 104857600,
+          "stale_days": 365,
+          "unused_days": 365
+        },
+        "counts": {
+          "stale": 14,
+          "anomaly": 8,
+          "current": 65,
+          "invalid": 19,
+          "conflict": 20,
+          "duplicate": 15,
+          "incomplete": 5,
+          "future_date": 8,
+          "unknown_date": 11,
+          "unknown_fingerprint": 0,
+          "zero_identifier_anomaly": 1
+        },
+        "index": 84.21485381665372,
+        "exact_index_fraction": "2640977815690260667343/31360000000000000000",
+        "scores": {
+          "volume": 0.9997239017486572,
+          "redundancy": 0.8469387755102041,
+          "relevance": 0.6632653061224489,
+          "quality": 0.8695054945054945
+        },
+        "delta_from_baseline_points": -0.11773940345369738,
+        "file_diagnostics": {
+          "unused": 0,
+          "unknown_access": 0,
+          "future_access": 0,
+          "files": 6,
+          "unused_ratio": 0.0
+        },
+        "saved_8_row_comparison_same_t": {
+          "index": 78.31721127583431,
+          "addition_delta_points": 5.897642540819405,
+          "interpretation": "composition_change_from_8_to_98_rows_not_cleanup_effect"
+        }
+      },
+      {
+        "case": "quality_weights_incomplete_0.8",
+        "changed_parameter": "quality_weights.incomplete",
+        "factor": 0.8,
+        "parameters": {
+          "weights": {
+            "volume": 0.15,
+            "quality": 0.4,
+            "relevance": 0.2,
+            "redundancy": 0.25
+          },
+          "quality_weights": {
+            "anomaly": 0.10869565217391304,
+            "invalid": 0.32608695652173914,
+            "conflict": 0.21739130434782608,
+            "incomplete": 0.34782608695652173
+          },
+          "volume_budget_bytes": 104857600,
+          "stale_days": 365,
+          "unused_days": 365
+        },
+        "counts": {
+          "stale": 14,
+          "anomaly": 8,
+          "current": 65,
+          "invalid": 19,
+          "conflict": 20,
+          "duplicate": 15,
+          "incomplete": 5,
+          "future_date": 8,
+          "unknown_date": 11,
+          "unknown_fingerprint": 0,
+          "zero_identifier_anomaly": 1
+        },
+        "index": 84.06639978621212,
+        "exact_index_fraction": "2636322297295611838031/31360000000000000000",
+        "scores": {
+          "volume": 0.9997239017486572,
+          "redundancy": 0.8469387755102041,
+          "relevance": 0.6632653061224489,
+          "quality": 0.8657941437444543
+        },
+        "delta_from_baseline_points": -0.26619343389529604,
+        "file_diagnostics": {
+          "unused": 0,
+          "unknown_access": 0,
+          "future_access": 0,
+          "files": 6,
+          "unused_ratio": 0.0
+        },
+        "saved_8_row_comparison_same_t": {
+          "index": 78.3966427139614,
+          "addition_delta_points": 5.669757072250718,
+          "interpretation": "composition_change_from_8_to_98_rows_not_cleanup_effect"
+        }
+      },
+      {
+        "case": "quality_weights_incomplete_1.2",
+        "changed_parameter": "quality_weights.incomplete",
+        "factor": 1.2,
+        "parameters": {
+          "weights": {
+            "volume": 0.15,
+            "quality": 0.4,
+            "relevance": 0.2,
+            "redundancy": 0.25
+          },
+          "quality_weights": {
+            "anomaly": 0.09259259259259259,
+            "invalid": 0.2777777777777778,
+            "conflict": 0.18518518518518517,
+            "incomplete": 0.4444444444444444
+          },
+          "volume_budget_bytes": 104857600,
+          "stale_days": 365,
+          "unused_days": 365
+        },
+        "counts": {
+          "stale": 14,
+          "anomaly": 8,
+          "current": 65,
+          "invalid": 19,
+          "conflict": 20,
+          "duplicate": 15,
+          "incomplete": 5,
+          "future_date": 8,
+          "unknown_date": 11,
+          "unknown_fingerprint": 0,
+          "zero_identifier_anomaly": 1
+        },
+        "index": 84.55935058972192,
+        "exact_index_fraction": "378825890641954210297/4480000000000000000",
+        "scores": {
+          "volume": 0.9997239017486572,
+          "redundancy": 0.8469387755102041,
+          "relevance": 0.6632653061224489,
+          "quality": 0.8781179138321995
+        },
+        "delta_from_baseline_points": 0.22675736961450355,
+        "file_diagnostics": {
+          "unused": 0,
+          "unknown_access": 0,
+          "future_access": 0,
+          "files": 6,
+          "unused_ratio": 0.0
+        },
+        "saved_8_row_comparison_same_t": {
+          "index": 79.28231099093402,
+          "addition_delta_points": 5.277039598787894,
+          "interpretation": "composition_change_from_8_to_98_rows_not_cleanup_effect"
+        }
+      },
+      {
+        "case": "volume_budget_bytes_0.8",
+        "changed_parameter": "volume_budget_bytes",
+        "factor": 0.8,
+        "parameters": {
+          "weights": {
+            "volume": 0.15,
+            "quality": 0.4,
+            "relevance": 0.2,
+            "redundancy": 0.25
+          },
+          "quality_weights": {
+            "anomaly": 0.1,
+            "invalid": 0.3,
+            "conflict": 0.2,
+            "incomplete": 0.4
+          },
+          "volume_budget_bytes": 83886080,
+          "stale_days": 365,
+          "unused_days": 365
+        },
+        "counts": {
+          "stale": 14,
+          "anomaly": 8,
+          "current": 65,
+          "invalid": 19,
+          "conflict": 20,
+          "duplicate": 15,
+          "incomplete": 5,
+          "future_date": 8,
+          "unknown_date": 11,
+          "unknown_fingerprint": 0,
+          "zero_identifier_anomaly": 1
+        },
+        "index": 84.33155785166487,
+        "exact_index_fraction": "69327589323/822083584",
+        "scores": {
+          "volume": 0.9996548771858216,
+          "redundancy": 0.8469387755102041,
+          "relevance": 0.6632653061224489,
+          "quality": 0.8724489795918368
+        },
+        "delta_from_baseline_points": -0.001035368442543927,
+        "file_diagnostics": {
+          "unused": 0,
+          "unknown_access": 0,
+          "future_access": 0,
+          "files": 6,
+          "unused_ratio": 0.0
+        },
+        "saved_8_row_comparison_same_t": {
+          "index": 78.87487947940826,
+          "addition_delta_points": 5.456678372256604,
+          "interpretation": "composition_change_from_8_to_98_rows_not_cleanup_effect"
+        }
+      },
+      {
+        "case": "volume_budget_bytes_1.0",
+        "changed_parameter": "volume_budget_bytes",
+        "factor": 1.0,
+        "parameters": {
+          "weights": {
+            "volume": 0.15,
+            "quality": 0.4,
+            "relevance": 0.2,
+            "redundancy": 0.25
+          },
+          "quality_weights": {
+            "anomaly": 0.1,
+            "invalid": 0.3,
+            "conflict": 0.2,
+            "incomplete": 0.4
+          },
+          "volume_budget_bytes": 104857600,
+          "stale_days": 365,
+          "unused_days": 365
+        },
+        "counts": {
+          "stale": 14,
+          "anomaly": 8,
+          "current": 65,
+          "invalid": 19,
+          "conflict": 20,
+          "duplicate": 15,
+          "incomplete": 5,
+          "future_date": 8,
+          "unknown_date": 11,
+          "unknown_fingerprint": 0,
+          "zero_identifier_anomaly": 1
+        },
+        "index": 84.33259322010741,
+        "exact_index_fraction": "86660550603/1027604480",
+        "scores": {
+          "volume": 0.9997239017486572,
+          "redundancy": 0.8469387755102041,
+          "relevance": 0.6632653061224489,
+          "quality": 0.8724489795918368
+        },
+        "delta_from_baseline_points": 0.0,
+        "file_diagnostics": {
+          "unused": 0,
+          "unknown_access": 0,
+          "future_access": 0,
+          "files": 6,
+          "unused_ratio": 0.0
+        },
+        "saved_8_row_comparison_same_t": {
+          "index": 78.87490358352662,
+          "addition_delta_points": 5.457689636580795,
+          "interpretation": "composition_change_from_8_to_98_rows_not_cleanup_effect"
+        }
+      },
+      {
+        "case": "volume_budget_bytes_1.2",
+        "changed_parameter": "volume_budget_bytes",
+        "factor": 1.2,
+        "parameters": {
+          "weights": {
+            "volume": 0.15,
+            "quality": 0.4,
+            "relevance": 0.2,
+            "redundancy": 0.25
+          },
+          "quality_weights": {
+            "anomaly": 0.1,
+            "invalid": 0.3,
+            "conflict": 0.2,
+            "incomplete": 0.4
+          },
+          "volume_budget_bytes": 125829120,
+          "stale_days": 365,
+          "unused_days": 365
+        },
+        "counts": {
+          "stale": 14,
+          "anomaly": 8,
+          "current": 65,
+          "invalid": 19,
+          "conflict": 20,
+          "duplicate": 15,
+          "incomplete": 5,
+          "future_date": 8,
+          "unknown_date": 11,
+          "unknown_fingerprint": 0,
+          "zero_identifier_anomaly": 1
+        },
+        "index": 84.33328346573576,
+        "exact_index_fraction": "34664503961/411041792",
+        "scores": {
+          "volume": 0.999769918123881,
+          "redundancy": 0.8469387755102041,
+          "relevance": 0.6632653061224489,
+          "quality": 0.8724489795918368
+        },
+        "delta_from_baseline_points": 0.0006902456283484071,
+        "file_diagnostics": {
+          "unused": 0,
+          "unknown_access": 0,
+          "future_access": 0,
+          "files": 6,
+          "unused_ratio": 0.0
+        },
+        "saved_8_row_comparison_same_t": {
+          "index": 78.87491965293884,
+          "addition_delta_points": 5.458363812796918,
+          "interpretation": "composition_change_from_8_to_98_rows_not_cleanup_effect"
+        }
+      },
+      {
+        "case": "stale_days_0.8",
+        "changed_parameter": "stale_days",
+        "factor": 0.8,
+        "parameters": {
+          "weights": {
+            "volume": 0.15,
+            "quality": 0.4,
+            "relevance": 0.2,
+            "redundancy": 0.25
+          },
+          "quality_weights": {
+            "anomaly": 0.1,
+            "invalid": 0.3,
+            "conflict": 0.2,
+            "incomplete": 0.4
+          },
+          "volume_budget_bytes": 104857600,
+          "stale_days": 292,
+          "unused_days": 365
+        },
+        "counts": {
+          "stale": 14,
+          "anomaly": 8,
+          "current": 65,
+          "invalid": 19,
+          "conflict": 20,
+          "duplicate": 15,
+          "incomplete": 5,
+          "future_date": 8,
+          "unknown_date": 11,
+          "unknown_fingerprint": 0,
+          "zero_identifier_anomaly": 1
+        },
+        "index": 84.33259322010741,
+        "exact_index_fraction": "86660550603/1027604480",
+        "scores": {
+          "volume": 0.9997239017486572,
+          "redundancy": 0.8469387755102041,
+          "relevance": 0.6632653061224489,
+          "quality": 0.8724489795918368
+        },
+        "delta_from_baseline_points": 0.0,
+        "file_diagnostics": {
+          "unused": 0,
+          "unknown_access": 0,
+          "future_access": 0,
+          "files": 6,
+          "unused_ratio": 0.0
+        },
+        "saved_8_row_comparison_same_t": {
+          "index": 78.87490358352662,
+          "addition_delta_points": 5.457689636580795,
+          "interpretation": "composition_change_from_8_to_98_rows_not_cleanup_effect"
+        }
+      },
+      {
+        "case": "stale_days_1.0",
+        "changed_parameter": "stale_days",
+        "factor": 1.0,
+        "parameters": {
+          "weights": {
+            "volume": 0.15,
+            "quality": 0.4,
+            "relevance": 0.2,
+            "redundancy": 0.25
+          },
+          "quality_weights": {
+            "anomaly": 0.1,
+            "invalid": 0.3,
+            "conflict": 0.2,
+            "incomplete": 0.4
+          },
+          "volume_budget_bytes": 104857600,
+          "stale_days": 365,
+          "unused_days": 365
+        },
+        "counts": {
+          "stale": 14,
+          "anomaly": 8,
+          "current": 65,
+          "invalid": 19,
+          "conflict": 20,
+          "duplicate": 15,
+          "incomplete": 5,
+          "future_date": 8,
+          "unknown_date": 11,
+          "unknown_fingerprint": 0,
+          "zero_identifier_anomaly": 1
+        },
+        "index": 84.33259322010741,
+        "exact_index_fraction": "86660550603/1027604480",
+        "scores": {
+          "volume": 0.9997239017486572,
+          "redundancy": 0.8469387755102041,
+          "relevance": 0.6632653061224489,
+          "quality": 0.8724489795918368
+        },
+        "delta_from_baseline_points": 0.0,
+        "file_diagnostics": {
+          "unused": 0,
+          "unknown_access": 0,
+          "future_access": 0,
+          "files": 6,
+          "unused_ratio": 0.0
+        },
+        "saved_8_row_comparison_same_t": {
+          "index": 78.87490358352662,
+          "addition_delta_points": 5.457689636580795,
+          "interpretation": "composition_change_from_8_to_98_rows_not_cleanup_effect"
+        }
+      },
+      {
+        "case": "stale_days_1.2",
+        "changed_parameter": "stale_days",
+        "factor": 1.2,
+        "parameters": {
+          "weights": {
+            "volume": 0.15,
+            "quality": 0.4,
+            "relevance": 0.2,
+            "redundancy": 0.25
+          },
+          "quality_weights": {
+            "anomaly": 0.1,
+            "invalid": 0.3,
+            "conflict": 0.2,
+            "incomplete": 0.4
+          },
+          "volume_budget_bytes": 104857600,
+          "stale_days": 438,
+          "unused_days": 365
+        },
+        "counts": {
+          "stale": 14,
+          "anomaly": 8,
+          "current": 65,
+          "invalid": 19,
+          "conflict": 20,
+          "duplicate": 15,
+          "incomplete": 5,
+          "future_date": 8,
+          "unknown_date": 11,
+          "unknown_fingerprint": 0,
+          "zero_identifier_anomaly": 1
+        },
+        "index": 84.33259322010741,
+        "exact_index_fraction": "86660550603/1027604480",
+        "scores": {
+          "volume": 0.9997239017486572,
+          "redundancy": 0.8469387755102041,
+          "relevance": 0.6632653061224489,
+          "quality": 0.8724489795918368
+        },
+        "delta_from_baseline_points": 0.0,
+        "file_diagnostics": {
+          "unused": 0,
+          "unknown_access": 0,
+          "future_access": 0,
+          "files": 6,
+          "unused_ratio": 0.0
+        },
+        "saved_8_row_comparison_same_t": {
+          "index": 78.87490358352662,
+          "addition_delta_points": 5.457689636580795,
+          "interpretation": "composition_change_from_8_to_98_rows_not_cleanup_effect"
+        }
+      },
+      {
+        "case": "unused_days_0.8",
+        "changed_parameter": "unused_days",
+        "factor": 0.8,
+        "parameters": {
+          "weights": {
+            "volume": 0.15,
+            "quality": 0.4,
+            "relevance": 0.2,
+            "redundancy": 0.25
+          },
+          "quality_weights": {
+            "anomaly": 0.1,
+            "invalid": 0.3,
+            "conflict": 0.2,
+            "incomplete": 0.4
+          },
+          "volume_budget_bytes": 104857600,
+          "stale_days": 365,
+          "unused_days": 292
+        },
+        "counts": {
+          "stale": 14,
+          "anomaly": 8,
+          "current": 65,
+          "invalid": 19,
+          "conflict": 20,
+          "duplicate": 15,
+          "incomplete": 5,
+          "future_date": 8,
+          "unknown_date": 11,
+          "unknown_fingerprint": 0,
+          "zero_identifier_anomaly": 1
+        },
+        "index": 84.33259322010741,
+        "exact_index_fraction": "86660550603/1027604480",
+        "scores": {
+          "volume": 0.9997239017486572,
+          "redundancy": 0.8469387755102041,
+          "relevance": 0.6632653061224489,
+          "quality": 0.8724489795918368
+        },
+        "delta_from_baseline_points": 0.0,
+        "file_diagnostics": {
+          "unused": 0,
+          "unknown_access": 0,
+          "future_access": 0,
+          "files": 6,
+          "unused_ratio": 0.0
+        },
+        "saved_8_row_comparison_same_t": {
+          "index": 78.87490358352662,
+          "addition_delta_points": 5.457689636580795,
+          "interpretation": "composition_change_from_8_to_98_rows_not_cleanup_effect"
+        }
+      },
+      {
+        "case": "unused_days_1.0",
+        "changed_parameter": "unused_days",
+        "factor": 1.0,
+        "parameters": {
+          "weights": {
+            "volume": 0.15,
+            "quality": 0.4,
+            "relevance": 0.2,
+            "redundancy": 0.25
+          },
+          "quality_weights": {
+            "anomaly": 0.1,
+            "invalid": 0.3,
+            "conflict": 0.2,
+            "incomplete": 0.4
+          },
+          "volume_budget_bytes": 104857600,
+          "stale_days": 365,
+          "unused_days": 365
+        },
+        "counts": {
+          "stale": 14,
+          "anomaly": 8,
+          "current": 65,
+          "invalid": 19,
+          "conflict": 20,
+          "duplicate": 15,
+          "incomplete": 5,
+          "future_date": 8,
+          "unknown_date": 11,
+          "unknown_fingerprint": 0,
+          "zero_identifier_anomaly": 1
+        },
+        "index": 84.33259322010741,
+        "exact_index_fraction": "86660550603/1027604480",
+        "scores": {
+          "volume": 0.9997239017486572,
+          "redundancy": 0.8469387755102041,
+          "relevance": 0.6632653061224489,
+          "quality": 0.8724489795918368
+        },
+        "delta_from_baseline_points": 0.0,
+        "file_diagnostics": {
+          "unused": 0,
+          "unknown_access": 0,
+          "future_access": 0,
+          "files": 6,
+          "unused_ratio": 0.0
+        },
+        "saved_8_row_comparison_same_t": {
+          "index": 78.87490358352662,
+          "addition_delta_points": 5.457689636580795,
+          "interpretation": "composition_change_from_8_to_98_rows_not_cleanup_effect"
+        }
+      },
+      {
+        "case": "unused_days_1.2",
+        "changed_parameter": "unused_days",
+        "factor": 1.2,
+        "parameters": {
+          "weights": {
+            "volume": 0.15,
+            "quality": 0.4,
+            "relevance": 0.2,
+            "redundancy": 0.25
+          },
+          "quality_weights": {
+            "anomaly": 0.1,
+            "invalid": 0.3,
+            "conflict": 0.2,
+            "incomplete": 0.4
+          },
+          "volume_budget_bytes": 104857600,
+          "stale_days": 365,
+          "unused_days": 438
+        },
+        "counts": {
+          "stale": 14,
+          "anomaly": 8,
+          "current": 65,
+          "invalid": 19,
+          "conflict": 20,
+          "duplicate": 15,
+          "incomplete": 5,
+          "future_date": 8,
+          "unknown_date": 11,
+          "unknown_fingerprint": 0,
+          "zero_identifier_anomaly": 1
+        },
+        "index": 84.33259322010741,
+        "exact_index_fraction": "86660550603/1027604480",
+        "scores": {
+          "volume": 0.9997239017486572,
+          "redundancy": 0.8469387755102041,
+          "relevance": 0.6632653061224489,
+          "quality": 0.8724489795918368
+        },
+        "delta_from_baseline_points": 0.0,
+        "file_diagnostics": {
+          "unused": 0,
+          "unknown_access": 0,
+          "future_access": 0,
+          "files": 6,
+          "unused_ratio": 0.0
+        },
+        "saved_8_row_comparison_same_t": {
+          "index": 78.87490358352662,
+          "addition_delta_points": 5.457689636580795,
+          "interpretation": "composition_change_from_8_to_98_rows_not_cleanup_effect"
+        }
+      }
+    ]
+  },
+  "separate_historical_6": {
+    "label": "separate_historical_6_SourceRecord",
+    "rows": 6,
+    "bytes": 429,
+    "measured_at": "2026-10-11T12:00:00+00:00",
+    "variant_count": 27,
+    "baseline": {
+      "index": 74.493565,
+      "exact_index_fraction": "14898713/200000",
+      "scores": {
+        "volume": 0.999571,
+        "redundancy": 0.8333333333333334,
+        "relevance": 0.5,
+        "quality": 0.7166666666666667
+      }
+    },
+    "index_min": 73.55150480769231,
+    "index_max": 76.239275,
+    "variants": [
+      {
+        "case": "baseline",
+        "changed_parameter": "none",
+        "factor": 1,
+        "parameters": {
+          "weights": {
+            "volume": 0.15,
+            "quality": 0.4,
+            "relevance": 0.2,
+            "redundancy": 0.25
+          },
+          "quality_weights": {
+            "anomaly": 0.1,
+            "invalid": 0.3,
+            "conflict": 0.2,
+            "incomplete": 0.4
+          },
+          "volume_budget_bytes": 1000000,
+          "stale_days": 365,
+          "unused_days": 365
+        },
+        "counts": {
+          "anomaly": 1,
+          "conflict": 3,
+          "current": 3,
+          "duplicate": 1,
+          "future_date": 1,
+          "incomplete": 1,
+          "invalid": 2,
+          "stale": 1,
+          "unknown_date": 1,
+          "unknown_fingerprint": 0,
+          "zero_identifier_anomaly": 1
+        },
+        "index": 74.493565,
+        "exact_index_fraction": "14898713/200000",
+        "scores": {
+          "volume": 0.999571,
+          "redundancy": 0.8333333333333334,
+          "relevance": 0.5,
+          "quality": 0.7166666666666667
+        },
+        "delta_from_baseline_points": 0.0,
+        "file_diagnostics": {
+          "status": "not_saved_for_historical_six_row_trial"
+        },
+        "raw_index_after_merge": 74.493565,
+        "merge_delta_points": 0
+      },
+      {
+        "case": "equal_external",
+        "changed_parameter": "weights",
+        "factor": null,
+        "parameters": {
+          "weights": {
+            "volume": 0.25,
+            "quality": 0.25,
+            "relevance": 0.25,
+            "redundancy": 0.25
+          },
+          "quality_weights": {
+            "anomaly": 0.1,
+            "invalid": 0.3,
+            "conflict": 0.2,
+            "incomplete": 0.4
+          },
+          "volume_budget_bytes": 1000000,
+          "stale_days": 365,
+          "unused_days": 365
+        },
+        "counts": {
+          "anomaly": 1,
+          "conflict": 3,
+          "current": 3,
+          "duplicate": 1,
+          "future_date": 1,
+          "incomplete": 1,
+          "invalid": 2,
+          "stale": 1,
+          "unknown_date": 1,
+          "unknown_fingerprint": 0,
+          "zero_identifier_anomaly": 1
+        },
+        "index": 76.239275,
+        "exact_index_fraction": "3049571/40000",
+        "scores": {
+          "volume": 0.999571,
+          "redundancy": 0.8333333333333334,
+          "relevance": 0.5,
+          "quality": 0.7166666666666667
+        },
+        "delta_from_baseline_points": 1.7457100000000025,
+        "file_diagnostics": {
+          "status": "not_saved_for_historical_six_row_trial"
+        },
+        "raw_index_after_merge": 76.239275,
+        "merge_delta_points": 0
+      },
+      {
+        "case": "weights_volume_0.8",
+        "changed_parameter": "weights.volume",
+        "factor": 0.8,
+        "parameters": {
+          "weights": {
+            "volume": 0.12371134020618557,
+            "quality": 0.41237113402061853,
+            "relevance": 0.20618556701030927,
+            "redundancy": 0.25773195876288657
+          },
+          "quality_weights": {
+            "anomaly": 0.1,
+            "invalid": 0.3,
+            "conflict": 0.2,
+            "incomplete": 0.4
+          },
+          "volume_budget_bytes": 1000000,
+          "stale_days": 365,
+          "unused_days": 365
+        },
+        "counts": {
+          "anomaly": 1,
+          "conflict": 3,
+          "current": 3,
+          "duplicate": 1,
+          "future_date": 1,
+          "incomplete": 1,
+          "invalid": 2,
+          "stale": 1,
+          "unknown_date": 1,
+          "unknown_fingerprint": 0,
+          "zero_identifier_anomaly": 1
+        },
+        "index": 73.70603298969071,
+        "exact_index_fraction": "73706032989690717289047/1000000000000000000000",
+        "scores": {
+          "volume": 0.999571,
+          "redundancy": 0.8333333333333334,
+          "relevance": 0.5,
+          "quality": 0.7166666666666667
+        },
+        "delta_from_baseline_points": -0.7875320103092918,
+        "file_diagnostics": {
+          "status": "not_saved_for_historical_six_row_trial"
+        },
+        "raw_index_after_merge": 73.70603298969071,
+        "merge_delta_points": 0
+      },
+      {
+        "case": "weights_volume_1.2",
+        "changed_parameter": "weights.volume",
+        "factor": 1.2,
+        "parameters": {
+          "weights": {
+            "volume": 0.17475728155339806,
+            "quality": 0.3883495145631068,
+            "relevance": 0.1941747572815534,
+            "redundancy": 0.24271844660194175
+          },
+          "quality_weights": {
+            "anomaly": 0.1,
+            "invalid": 0.3,
+            "conflict": 0.2,
+            "incomplete": 0.4
+          },
+          "volume_budget_bytes": 1000000,
+          "stale_days": 365,
+          "unused_days": 365
+        },
+        "counts": {
+          "anomaly": 1,
+          "conflict": 3,
+          "current": 3,
+          "duplicate": 1,
+          "future_date": 1,
+          "incomplete": 1,
+          "invalid": 2,
+          "stale": 1,
+          "unknown_date": 1,
+          "unknown_fingerprint": 0,
+          "zero_identifier_anomaly": 1
+        },
+        "index": 75.2352213592233,
+        "exact_index_fraction": "37617610679611650861613/500000000000000000000",
+        "scores": {
+          "volume": 0.999571,
+          "redundancy": 0.8333333333333334,
+          "relevance": 0.5,
+          "quality": 0.7166666666666667
+        },
+        "delta_from_baseline_points": 0.741656359223299,
+        "file_diagnostics": {
+          "status": "not_saved_for_historical_six_row_trial"
+        },
+        "raw_index_after_merge": 75.2352213592233,
+        "merge_delta_points": 0
+      },
+      {
+        "case": "weights_quality_0.8",
+        "changed_parameter": "weights.quality",
+        "factor": 0.8,
+        "parameters": {
+          "weights": {
+            "volume": 0.16304347826086957,
+            "quality": 0.34782608695652173,
+            "relevance": 0.21739130434782608,
+            "redundancy": 0.2717391304347826
+          },
+          "quality_weights": {
+            "anomaly": 0.1,
+            "invalid": 0.3,
+            "conflict": 0.2,
+            "incomplete": 0.4
+          },
+          "volume_budget_bytes": 1000000,
+          "stale_days": 365,
+          "unused_days": 365
+        },
+        "counts": {
+          "anomaly": 1,
+          "conflict": 3,
+          "current": 3,
+          "duplicate": 1,
+          "future_date": 1,
+          "incomplete": 1,
+          "invalid": 2,
+          "stale": 1,
+          "unknown_date": 1,
+          "unknown_fingerprint": 0,
+          "zero_identifier_anomaly": 1
+        },
+        "index": 74.7393822463768,
+        "exact_index_fraction": "74739382246376810345447/1000000000000000000000",
+        "scores": {
+          "volume": 0.999571,
+          "redundancy": 0.8333333333333334,
+          "relevance": 0.5,
+          "quality": 0.7166666666666667
+        },
+        "delta_from_baseline_points": 0.24581724637680225,
+        "file_diagnostics": {
+          "status": "not_saved_for_historical_six_row_trial"
+        },
+        "raw_index_after_merge": 74.7393822463768,
+        "merge_delta_points": 0
+      },
+      {
+        "case": "weights_quality_1.2",
+        "changed_parameter": "weights.quality",
+        "factor": 1.2,
+        "parameters": {
+          "weights": {
+            "volume": 0.1388888888888889,
+            "quality": 0.4444444444444444,
+            "relevance": 0.18518518518518517,
+            "redundancy": 0.23148148148148148
+          },
+          "quality_weights": {
+            "anomaly": 0.1,
+            "invalid": 0.3,
+            "conflict": 0.2,
+            "incomplete": 0.4
+          },
+          "volume_budget_bytes": 1000000,
+          "stale_days": 365,
+          "unused_days": 365
+        },
+        "counts": {
+          "anomaly": 1,
+          "conflict": 3,
+          "current": 3,
+          "duplicate": 1,
+          "future_date": 1,
+          "incomplete": 1,
+          "invalid": 2,
+          "stale": 1,
+          "unknown_date": 1,
+          "unknown_fingerprint": 0,
+          "zero_identifier_anomaly": 1
+        },
+        "index": 74.28416512345679,
+        "exact_index_fraction": "7428416512345678716619/100000000000000000000",
+        "scores": {
+          "volume": 0.999571,
+          "redundancy": 0.8333333333333334,
+          "relevance": 0.5,
+          "quality": 0.7166666666666667
+        },
+        "delta_from_baseline_points": -0.20939987654321612,
+        "file_diagnostics": {
+          "status": "not_saved_for_historical_six_row_trial"
+        },
+        "raw_index_after_merge": 74.28416512345679,
+        "merge_delta_points": 0
+      },
+      {
+        "case": "weights_relevance_0.8",
+        "changed_parameter": "weights.relevance",
+        "factor": 0.8,
+        "parameters": {
+          "weights": {
+            "volume": 0.15625,
+            "quality": 0.4166666666666667,
+            "relevance": 0.16666666666666666,
+            "redundancy": 0.2604166666666667
+          },
+          "quality_weights": {
+            "anomaly": 0.1,
+            "invalid": 0.3,
+            "conflict": 0.2,
+            "incomplete": 0.4
+          },
+          "volume_budget_bytes": 1000000,
+          "stale_days": 365,
+          "unused_days": 365
+        },
+        "counts": {
+          "anomaly": 1,
+          "conflict": 3,
+          "current": 3,
+          "duplicate": 1,
+          "future_date": 1,
+          "incomplete": 1,
+          "invalid": 2,
+          "stale": 1,
+          "unknown_date": 1,
+          "unknown_fingerprint": 0,
+          "zero_identifier_anomaly": 1
+        },
+        "index": 75.51413020833334,
+        "exact_index_fraction": "453084781250000029/6000000000000000",
+        "scores": {
+          "volume": 0.999571,
+          "redundancy": 0.8333333333333334,
+          "relevance": 0.5,
+          "quality": 0.7166666666666667
+        },
+        "delta_from_baseline_points": 1.0205652083333376,
+        "file_diagnostics": {
+          "status": "not_saved_for_historical_six_row_trial"
+        },
+        "raw_index_after_merge": 75.51413020833334,
+        "merge_delta_points": 0
+      },
+      {
+        "case": "weights_relevance_1.2",
+        "changed_parameter": "weights.relevance",
+        "factor": 1.2,
+        "parameters": {
+          "weights": {
+            "volume": 0.14423076923076922,
+            "quality": 0.38461538461538464,
+            "relevance": 0.23076923076923078,
+            "redundancy": 0.2403846153846154
+          },
+          "quality_weights": {
+            "anomaly": 0.1,
+            "invalid": 0.3,
+            "conflict": 0.2,
+            "incomplete": 0.4
+          },
+          "volume_budget_bytes": 1000000,
+          "stale_days": 365,
+          "unused_days": 365
+        },
+        "counts": {
+          "anomaly": 1,
+          "conflict": 3,
+          "current": 3,
+          "duplicate": 1,
+          "future_date": 1,
+          "incomplete": 1,
+          "invalid": 2,
+          "stale": 1,
+          "unknown_date": 1,
+          "unknown_fingerprint": 0,
+          "zero_identifier_anomaly": 1
+        },
+        "index": 73.55150480769231,
+        "exact_index_fraction": "36775752403846155100231/500000000000000000000",
+        "scores": {
+          "volume": 0.999571,
+          "redundancy": 0.8333333333333334,
+          "relevance": 0.5,
+          "quality": 0.7166666666666667
+        },
+        "delta_from_baseline_points": -0.942060192307693,
+        "file_diagnostics": {
+          "status": "not_saved_for_historical_six_row_trial"
+        },
+        "raw_index_after_merge": 73.55150480769231,
+        "merge_delta_points": 0
+      },
+      {
+        "case": "weights_redundancy_0.8",
+        "changed_parameter": "weights.redundancy",
+        "factor": 0.8,
+        "parameters": {
+          "weights": {
+            "volume": 0.15789473684210525,
+            "quality": 0.42105263157894735,
+            "relevance": 0.21052631578947367,
+            "redundancy": 0.21052631578947367
+          },
+          "quality_weights": {
+            "anomaly": 0.1,
+            "invalid": 0.3,
+            "conflict": 0.2,
+            "incomplete": 0.4
+          },
+          "volume_budget_bytes": 1000000,
+          "stale_days": 365,
+          "unused_days": 365
+        },
+        "counts": {
+          "anomaly": 1,
+          "conflict": 3,
+          "current": 3,
+          "duplicate": 1,
+          "future_date": 1,
+          "incomplete": 1,
+          "invalid": 2,
+          "stale": 1,
+          "unknown_date": 1,
+          "unknown_fingerprint": 0,
+          "zero_identifier_anomaly": 1
+        },
+        "index": 74.02831403508772,
+        "exact_index_fraction": "8883397684210525772173/120000000000000000000",
+        "scores": {
+          "volume": 0.999571,
+          "redundancy": 0.8333333333333334,
+          "relevance": 0.5,
+          "quality": 0.7166666666666667
+        },
+        "delta_from_baseline_points": -0.46525096491228624,
+        "file_diagnostics": {
+          "status": "not_saved_for_historical_six_row_trial"
+        },
+        "raw_index_after_merge": 74.02831403508772,
+        "merge_delta_points": 0
+      },
+      {
+        "case": "weights_redundancy_1.2",
+        "changed_parameter": "weights.redundancy",
+        "factor": 1.2,
+        "parameters": {
+          "weights": {
+            "volume": 0.14285714285714285,
+            "quality": 0.38095238095238093,
+            "relevance": 0.19047619047619047,
+            "redundancy": 0.2857142857142857
+          },
+          "quality_weights": {
+            "anomaly": 0.1,
+            "invalid": 0.3,
+            "conflict": 0.2,
+            "incomplete": 0.4
+          },
+          "volume_budget_bytes": 1000000,
+          "stale_days": 365,
+          "unused_days": 365
+        },
+        "counts": {
+          "anomaly": 1,
+          "conflict": 3,
+          "current": 3,
+          "duplicate": 1,
+          "future_date": 1,
+          "incomplete": 1,
+          "invalid": 2,
+          "stale": 1,
+          "unknown_date": 1,
+          "unknown_fingerprint": 0,
+          "zero_identifier_anomaly": 1
+        },
+        "index": 74.91450634920635,
+        "exact_index_fraction": "44948703809523807233041/600000000000000000000",
+        "scores": {
+          "volume": 0.999571,
+          "redundancy": 0.8333333333333334,
+          "relevance": 0.5,
+          "quality": 0.7166666666666667
+        },
+        "delta_from_baseline_points": 0.42094134920634474,
+        "file_diagnostics": {
+          "status": "not_saved_for_historical_six_row_trial"
+        },
+        "raw_index_after_merge": 74.91450634920635,
+        "merge_delta_points": 0
+      },
+      {
+        "case": "quality_weights_anomaly_0.8",
+        "changed_parameter": "quality_weights.anomaly",
+        "factor": 0.8,
+        "parameters": {
+          "weights": {
+            "volume": 0.15,
+            "quality": 0.4,
+            "relevance": 0.2,
+            "redundancy": 0.25
+          },
+          "quality_weights": {
+            "anomaly": 0.08163265306122448,
+            "invalid": 0.30612244897959184,
+            "conflict": 0.20408163265306123,
+            "incomplete": 0.40816326530612246
+          },
+          "volume_budget_bytes": 1000000,
+          "stale_days": 365,
+          "unused_days": 365
+        },
+        "counts": {
+          "anomaly": 1,
+          "conflict": 3,
+          "current": 3,
+          "duplicate": 1,
+          "future_date": 1,
+          "incomplete": 1,
+          "invalid": 2,
+          "stale": 1,
+          "unknown_date": 1,
+          "unknown_fingerprint": 0,
+          "zero_identifier_anomaly": 1
+        },
+        "index": 74.3983269047619,
+        "exact_index_fraction": "371991634523809523/5000000000000000",
+        "scores": {
+          "volume": 0.999571,
+          "redundancy": 0.8333333333333334,
+          "relevance": 0.5,
+          "quality": 0.7142857142857143
+        },
+        "delta_from_baseline_points": -0.095238095238102,
+        "file_diagnostics": {
+          "status": "not_saved_for_historical_six_row_trial"
+        },
+        "raw_index_after_merge": 74.3983269047619,
+        "merge_delta_points": 0
+      },
+      {
+        "case": "quality_weights_anomaly_1.2",
+        "changed_parameter": "quality_weights.anomaly",
+        "factor": 1.2,
+        "parameters": {
+          "weights": {
+            "volume": 0.15,
+            "quality": 0.4,
+            "relevance": 0.2,
+            "redundancy": 0.25
+          },
+          "quality_weights": {
+            "anomaly": 0.11764705882352941,
+            "invalid": 0.29411764705882354,
+            "conflict": 0.19607843137254902,
+            "incomplete": 0.39215686274509803
+          },
+          "volume_budget_bytes": 1000000,
+          "stale_days": 365,
+          "unused_days": 365
+        },
+        "counts": {
+          "anomaly": 1,
+          "conflict": 3,
+          "current": 3,
+          "duplicate": 1,
+          "future_date": 1,
+          "incomplete": 1,
+          "invalid": 2,
+          "stale": 1,
+          "unknown_date": 1,
+          "unknown_fingerprint": 0,
+          "zero_identifier_anomaly": 1
+        },
+        "index": 74.58506826797385,
+        "exact_index_fraction": "559388012009803921/7500000000000000",
+        "scores": {
+          "volume": 0.999571,
+          "redundancy": 0.8333333333333334,
+          "relevance": 0.5,
+          "quality": 0.7189542483660131
+        },
+        "delta_from_baseline_points": 0.09150326797384878,
+        "file_diagnostics": {
+          "status": "not_saved_for_historical_six_row_trial"
+        },
+        "raw_index_after_merge": 74.58506826797385,
+        "merge_delta_points": 0
+      },
+      {
+        "case": "quality_weights_invalid_0.8",
+        "changed_parameter": "quality_weights.invalid",
+        "factor": 0.8,
+        "parameters": {
+          "weights": {
+            "volume": 0.15,
+            "quality": 0.4,
+            "relevance": 0.2,
+            "redundancy": 0.25
+          },
+          "quality_weights": {
+            "anomaly": 0.10638297872340426,
+            "invalid": 0.2553191489361702,
+            "conflict": 0.2127659574468085,
+            "incomplete": 0.425531914893617
+          },
+          "volume_budget_bytes": 1000000,
+          "stale_days": 365,
+          "unused_days": 365
+        },
+        "counts": {
+          "anomaly": 1,
+          "conflict": 3,
+          "current": 3,
+          "duplicate": 1,
+          "future_date": 1,
+          "incomplete": 1,
+          "invalid": 2,
+          "stale": 1,
+          "unknown_date": 1,
+          "unknown_fingerprint": 0,
+          "zero_identifier_anomaly": 1
+        },
+        "index": 74.62122457446809,
+        "exact_index_fraction": "93276530718085107/1250000000000000",
+        "scores": {
+          "volume": 0.999571,
+          "redundancy": 0.8333333333333334,
+          "relevance": 0.5,
+          "quality": 0.7198581560283688
+        },
+        "delta_from_baseline_points": 0.1276595744680833,
+        "file_diagnostics": {
+          "status": "not_saved_for_historical_six_row_trial"
+        },
+        "raw_index_after_merge": 74.62122457446809,
+        "merge_delta_points": 0
+      },
+      {
+        "case": "quality_weights_invalid_1.2",
+        "changed_parameter": "quality_weights.invalid",
+        "factor": 1.2,
+        "parameters": {
+          "weights": {
+            "volume": 0.15,
+            "quality": 0.4,
+            "relevance": 0.2,
+            "redundancy": 0.25
+          },
+          "quality_weights": {
+            "anomaly": 0.09433962264150944,
+            "invalid": 0.33962264150943394,
+            "conflict": 0.18867924528301888,
+            "incomplete": 0.37735849056603776
+          },
+          "volume_budget_bytes": 1000000,
+          "stale_days": 365,
+          "unused_days": 365
+        },
+        "counts": {
+          "anomaly": 1,
+          "conflict": 3,
+          "current": 3,
+          "duplicate": 1,
+          "future_date": 1,
+          "incomplete": 1,
+          "invalid": 2,
+          "stale": 1,
+          "unknown_date": 1,
+          "unknown_fingerprint": 0,
+          "zero_identifier_anomaly": 1
+        },
+        "index": 74.38035745283018,
+        "exact_index_fraction": "278926340448113207/3750000000000000",
+        "scores": {
+          "volume": 0.999571,
+          "redundancy": 0.8333333333333334,
+          "relevance": 0.5,
+          "quality": 0.7138364779874213
+        },
+        "delta_from_baseline_points": -0.11320754716982151,
+        "file_diagnostics": {
+          "status": "not_saved_for_historical_six_row_trial"
+        },
+        "raw_index_after_merge": 74.38035745283018,
+        "merge_delta_points": 0
+      },
+      {
+        "case": "quality_weights_conflict_0.8",
+        "changed_parameter": "quality_weights.conflict",
+        "factor": 0.8,
+        "parameters": {
+          "weights": {
+            "volume": 0.15,
+            "quality": 0.4,
+            "relevance": 0.2,
+            "redundancy": 0.25
+          },
+          "quality_weights": {
+            "anomaly": 0.10416666666666667,
+            "invalid": 0.3125,
+            "conflict": 0.16666666666666666,
+            "incomplete": 0.4166666666666667
+          },
+          "volume_budget_bytes": 1000000,
+          "stale_days": 365,
+          "unused_days": 365
+        },
+        "counts": {
+          "anomaly": 1,
+          "conflict": 3,
+          "current": 3,
+          "duplicate": 1,
+          "future_date": 1,
+          "incomplete": 1,
+          "invalid": 2,
+          "stale": 1,
+          "unknown_date": 1,
+          "unknown_fingerprint": 0,
+          "zero_identifier_anomaly": 1
+        },
+        "index": 74.85467611111112,
+        "exact_index_fraction": "74854676111111111/1000000000000000",
+        "scores": {
+          "volume": 0.999571,
+          "redundancy": 0.8333333333333334,
+          "relevance": 0.5,
+          "quality": 0.7256944444444444
+        },
+        "delta_from_baseline_points": 0.36111111111111427,
+        "file_diagnostics": {
+          "status": "not_saved_for_historical_six_row_trial"
+        },
+        "raw_index_after_merge": 74.85467611111112,
+        "merge_delta_points": 0
+      },
+      {
+        "case": "quality_weights_conflict_1.2",
+        "changed_parameter": "quality_weights.conflict",
+        "factor": 1.2,
+        "parameters": {
+          "weights": {
+            "volume": 0.15,
+            "quality": 0.4,
+            "relevance": 0.2,
+            "redundancy": 0.25
+          },
+          "quality_weights": {
+            "anomaly": 0.09615384615384616,
+            "invalid": 0.28846153846153844,
+            "conflict": 0.23076923076923078,
+            "incomplete": 0.38461538461538464
+          },
+          "volume_budget_bytes": 1000000,
+          "stale_days": 365,
+          "unused_days": 365
+        },
+        "counts": {
+          "anomaly": 1,
+          "conflict": 3,
+          "current": 3,
+          "duplicate": 1,
+          "future_date": 1,
+          "incomplete": 1,
+          "invalid": 2,
+          "stale": 1,
+          "unknown_date": 1,
+          "unknown_fingerprint": 0,
+          "zero_identifier_anomaly": 1
+        },
+        "index": 74.16023166666666,
+        "exact_index_fraction": "556201737499999999/7500000000000000",
+        "scores": {
+          "volume": 0.999571,
+          "redundancy": 0.8333333333333334,
+          "relevance": 0.5,
+          "quality": 0.7083333333333334
+        },
+        "delta_from_baseline_points": -0.3333333333333428,
+        "file_diagnostics": {
+          "status": "not_saved_for_historical_six_row_trial"
+        },
+        "raw_index_after_merge": 74.16023166666666,
+        "merge_delta_points": 0
+      },
+      {
+        "case": "quality_weights_incomplete_0.8",
+        "changed_parameter": "quality_weights.incomplete",
+        "factor": 0.8,
+        "parameters": {
+          "weights": {
+            "volume": 0.15,
+            "quality": 0.4,
+            "relevance": 0.2,
+            "redundancy": 0.25
+          },
+          "quality_weights": {
+            "anomaly": 0.10869565217391304,
+            "invalid": 0.32608695652173914,
+            "conflict": 0.21739130434782608,
+            "incomplete": 0.34782608695652173
+          },
+          "volume_budget_bytes": 1000000,
+          "stale_days": 365,
+          "unused_days": 365
+        },
+        "counts": {
+          "anomaly": 1,
+          "conflict": 3,
+          "current": 3,
+          "duplicate": 1,
+          "future_date": 1,
+          "incomplete": 1,
+          "invalid": 2,
+          "stale": 1,
+          "unknown_date": 1,
+          "unknown_fingerprint": 0,
+          "zero_identifier_anomaly": 1
+        },
+        "index": 74.08776789855072,
+        "exact_index_fraction": "1111316518478260871/15000000000000000",
+        "scores": {
+          "volume": 0.999571,
+          "redundancy": 0.8333333333333334,
+          "relevance": 0.5,
+          "quality": 0.7065217391304348
+        },
+        "delta_from_baseline_points": -0.4057971014492807,
+        "file_diagnostics": {
+          "status": "not_saved_for_historical_six_row_trial"
+        },
+        "raw_index_after_merge": 74.08776789855072,
+        "merge_delta_points": 0
+      },
+      {
+        "case": "quality_weights_incomplete_1.2",
+        "changed_parameter": "quality_weights.incomplete",
+        "factor": 1.2,
+        "parameters": {
+          "weights": {
+            "volume": 0.15,
+            "quality": 0.4,
+            "relevance": 0.2,
+            "redundancy": 0.25
+          },
+          "quality_weights": {
+            "anomaly": 0.09259259259259259,
+            "invalid": 0.2777777777777778,
+            "conflict": 0.18518518518518517,
+            "incomplete": 0.4444444444444444
+          },
+          "volume_budget_bytes": 1000000,
+          "stale_days": 365,
+          "unused_days": 365
+        },
+        "counts": {
+          "anomaly": 1,
+          "conflict": 3,
+          "current": 3,
+          "duplicate": 1,
+          "future_date": 1,
+          "incomplete": 1,
+          "invalid": 2,
+          "stale": 1,
+          "unknown_date": 1,
+          "unknown_fingerprint": 0,
+          "zero_identifier_anomaly": 1
+        },
+        "index": 74.83924401234567,
+        "exact_index_fraction": "112258866018518519/1500000000000000",
+        "scores": {
+          "volume": 0.999571,
+          "redundancy": 0.8333333333333334,
+          "relevance": 0.5,
+          "quality": 0.7253086419753086
+        },
+        "delta_from_baseline_points": 0.3456790123456699,
+        "file_diagnostics": {
+          "status": "not_saved_for_historical_six_row_trial"
+        },
+        "raw_index_after_merge": 74.83924401234567,
+        "merge_delta_points": 0
+      },
+      {
+        "case": "volume_budget_bytes_0.8",
+        "changed_parameter": "volume_budget_bytes",
+        "factor": 0.8,
+        "parameters": {
+          "weights": {
+            "volume": 0.15,
+            "quality": 0.4,
+            "relevance": 0.2,
+            "redundancy": 0.25
+          },
+          "quality_weights": {
+            "anomaly": 0.1,
+            "invalid": 0.3,
+            "conflict": 0.2,
+            "incomplete": 0.4
+          },
+          "volume_budget_bytes": 800000,
+          "stale_days": 365,
+          "unused_days": 365
+        },
+        "counts": {
+          "anomaly": 1,
+          "conflict": 3,
+          "current": 3,
+          "duplicate": 1,
+          "future_date": 1,
+          "incomplete": 1,
+          "invalid": 2,
+          "stale": 1,
+          "unknown_date": 1,
+          "unknown_fingerprint": 0,
+          "zero_identifier_anomaly": 1
+        },
+        "index": 74.49195625,
+        "exact_index_fraction": "11918713/160000",
+        "scores": {
+          "volume": 0.99946375,
+          "redundancy": 0.8333333333333334,
+          "relevance": 0.5,
+          "quality": 0.7166666666666667
+        },
+        "delta_from_baseline_points": -0.0016087500000026012,
+        "file_diagnostics": {
+          "status": "not_saved_for_historical_six_row_trial"
+        },
+        "raw_index_after_merge": 74.49195625,
+        "merge_delta_points": 0
+      },
+      {
+        "case": "volume_budget_bytes_1.0",
+        "changed_parameter": "volume_budget_bytes",
+        "factor": 1.0,
+        "parameters": {
+          "weights": {
+            "volume": 0.15,
+            "quality": 0.4,
+            "relevance": 0.2,
+            "redundancy": 0.25
+          },
+          "quality_weights": {
+            "anomaly": 0.1,
+            "invalid": 0.3,
+            "conflict": 0.2,
+            "incomplete": 0.4
+          },
+          "volume_budget_bytes": 1000000,
+          "stale_days": 365,
+          "unused_days": 365
+        },
+        "counts": {
+          "anomaly": 1,
+          "conflict": 3,
+          "current": 3,
+          "duplicate": 1,
+          "future_date": 1,
+          "incomplete": 1,
+          "invalid": 2,
+          "stale": 1,
+          "unknown_date": 1,
+          "unknown_fingerprint": 0,
+          "zero_identifier_anomaly": 1
+        },
+        "index": 74.493565,
+        "exact_index_fraction": "14898713/200000",
+        "scores": {
+          "volume": 0.999571,
+          "redundancy": 0.8333333333333334,
+          "relevance": 0.5,
+          "quality": 0.7166666666666667
+        },
+        "delta_from_baseline_points": 0.0,
+        "file_diagnostics": {
+          "status": "not_saved_for_historical_six_row_trial"
+        },
+        "raw_index_after_merge": 74.493565,
+        "merge_delta_points": 0
+      },
+      {
+        "case": "volume_budget_bytes_1.2",
+        "changed_parameter": "volume_budget_bytes",
+        "factor": 1.2,
+        "parameters": {
+          "weights": {
+            "volume": 0.15,
+            "quality": 0.4,
+            "relevance": 0.2,
+            "redundancy": 0.25
+          },
+          "quality_weights": {
+            "anomaly": 0.1,
+            "invalid": 0.3,
+            "conflict": 0.2,
+            "incomplete": 0.4
+          },
+          "volume_budget_bytes": 1200000,
+          "stale_days": 365,
+          "unused_days": 365
+        },
+        "counts": {
+          "anomaly": 1,
+          "conflict": 3,
+          "current": 3,
+          "duplicate": 1,
+          "future_date": 1,
+          "incomplete": 1,
+          "invalid": 2,
+          "stale": 1,
+          "unknown_date": 1,
+          "unknown_fingerprint": 0,
+          "zero_identifier_anomaly": 1
+        },
+        "index": 74.4946375,
+        "exact_index_fraction": "5959571/80000",
+        "scores": {
+          "volume": 0.9996425,
+          "redundancy": 0.8333333333333334,
+          "relevance": 0.5,
+          "quality": 0.7166666666666667
+        },
+        "delta_from_baseline_points": 0.0010724999999922602,
+        "file_diagnostics": {
+          "status": "not_saved_for_historical_six_row_trial"
+        },
+        "raw_index_after_merge": 74.4946375,
+        "merge_delta_points": 0
+      },
+      {
+        "case": "stale_days_0.8",
+        "changed_parameter": "stale_days",
+        "factor": 0.8,
+        "parameters": {
+          "weights": {
+            "volume": 0.15,
+            "quality": 0.4,
+            "relevance": 0.2,
+            "redundancy": 0.25
+          },
+          "quality_weights": {
+            "anomaly": 0.1,
+            "invalid": 0.3,
+            "conflict": 0.2,
+            "incomplete": 0.4
+          },
+          "volume_budget_bytes": 1000000,
+          "stale_days": 292,
+          "unused_days": 365
+        },
+        "counts": {
+          "anomaly": 1,
+          "conflict": 3,
+          "current": 3,
+          "duplicate": 1,
+          "future_date": 1,
+          "incomplete": 1,
+          "invalid": 2,
+          "stale": 1,
+          "unknown_date": 1,
+          "unknown_fingerprint": 0,
+          "zero_identifier_anomaly": 1
+        },
+        "index": 74.493565,
+        "exact_index_fraction": "14898713/200000",
+        "scores": {
+          "volume": 0.999571,
+          "redundancy": 0.8333333333333334,
+          "relevance": 0.5,
+          "quality": 0.7166666666666667
+        },
+        "delta_from_baseline_points": 0.0,
+        "file_diagnostics": {
+          "status": "not_saved_for_historical_six_row_trial"
+        },
+        "raw_index_after_merge": 74.493565,
+        "merge_delta_points": 0
+      },
+      {
+        "case": "stale_days_1.0",
+        "changed_parameter": "stale_days",
+        "factor": 1.0,
+        "parameters": {
+          "weights": {
+            "volume": 0.15,
+            "quality": 0.4,
+            "relevance": 0.2,
+            "redundancy": 0.25
+          },
+          "quality_weights": {
+            "anomaly": 0.1,
+            "invalid": 0.3,
+            "conflict": 0.2,
+            "incomplete": 0.4
+          },
+          "volume_budget_bytes": 1000000,
+          "stale_days": 365,
+          "unused_days": 365
+        },
+        "counts": {
+          "anomaly": 1,
+          "conflict": 3,
+          "current": 3,
+          "duplicate": 1,
+          "future_date": 1,
+          "incomplete": 1,
+          "invalid": 2,
+          "stale": 1,
+          "unknown_date": 1,
+          "unknown_fingerprint": 0,
+          "zero_identifier_anomaly": 1
+        },
+        "index": 74.493565,
+        "exact_index_fraction": "14898713/200000",
+        "scores": {
+          "volume": 0.999571,
+          "redundancy": 0.8333333333333334,
+          "relevance": 0.5,
+          "quality": 0.7166666666666667
+        },
+        "delta_from_baseline_points": 0.0,
+        "file_diagnostics": {
+          "status": "not_saved_for_historical_six_row_trial"
+        },
+        "raw_index_after_merge": 74.493565,
+        "merge_delta_points": 0
+      },
+      {
+        "case": "stale_days_1.2",
+        "changed_parameter": "stale_days",
+        "factor": 1.2,
+        "parameters": {
+          "weights": {
+            "volume": 0.15,
+            "quality": 0.4,
+            "relevance": 0.2,
+            "redundancy": 0.25
+          },
+          "quality_weights": {
+            "anomaly": 0.1,
+            "invalid": 0.3,
+            "conflict": 0.2,
+            "incomplete": 0.4
+          },
+          "volume_budget_bytes": 1000000,
+          "stale_days": 438,
+          "unused_days": 365
+        },
+        "counts": {
+          "anomaly": 1,
+          "conflict": 3,
+          "current": 3,
+          "duplicate": 1,
+          "future_date": 1,
+          "incomplete": 1,
+          "invalid": 2,
+          "stale": 1,
+          "unknown_date": 1,
+          "unknown_fingerprint": 0,
+          "zero_identifier_anomaly": 1
+        },
+        "index": 74.493565,
+        "exact_index_fraction": "14898713/200000",
+        "scores": {
+          "volume": 0.999571,
+          "redundancy": 0.8333333333333334,
+          "relevance": 0.5,
+          "quality": 0.7166666666666667
+        },
+        "delta_from_baseline_points": 0.0,
+        "file_diagnostics": {
+          "status": "not_saved_for_historical_six_row_trial"
+        },
+        "raw_index_after_merge": 74.493565,
+        "merge_delta_points": 0
+      },
+      {
+        "case": "unused_days_0.8",
+        "changed_parameter": "unused_days",
+        "factor": 0.8,
+        "parameters": {
+          "weights": {
+            "volume": 0.15,
+            "quality": 0.4,
+            "relevance": 0.2,
+            "redundancy": 0.25
+          },
+          "quality_weights": {
+            "anomaly": 0.1,
+            "invalid": 0.3,
+            "conflict": 0.2,
+            "incomplete": 0.4
+          },
+          "volume_budget_bytes": 1000000,
+          "stale_days": 365,
+          "unused_days": 292
+        },
+        "counts": {
+          "anomaly": 1,
+          "conflict": 3,
+          "current": 3,
+          "duplicate": 1,
+          "future_date": 1,
+          "incomplete": 1,
+          "invalid": 2,
+          "stale": 1,
+          "unknown_date": 1,
+          "unknown_fingerprint": 0,
+          "zero_identifier_anomaly": 1
+        },
+        "index": 74.493565,
+        "exact_index_fraction": "14898713/200000",
+        "scores": {
+          "volume": 0.999571,
+          "redundancy": 0.8333333333333334,
+          "relevance": 0.5,
+          "quality": 0.7166666666666667
+        },
+        "delta_from_baseline_points": 0.0,
+        "file_diagnostics": {
+          "status": "not_saved_for_historical_six_row_trial"
+        },
+        "raw_index_after_merge": 74.493565,
+        "merge_delta_points": 0
+      },
+      {
+        "case": "unused_days_1.0",
+        "changed_parameter": "unused_days",
+        "factor": 1.0,
+        "parameters": {
+          "weights": {
+            "volume": 0.15,
+            "quality": 0.4,
+            "relevance": 0.2,
+            "redundancy": 0.25
+          },
+          "quality_weights": {
+            "anomaly": 0.1,
+            "invalid": 0.3,
+            "conflict": 0.2,
+            "incomplete": 0.4
+          },
+          "volume_budget_bytes": 1000000,
+          "stale_days": 365,
+          "unused_days": 365
+        },
+        "counts": {
+          "anomaly": 1,
+          "conflict": 3,
+          "current": 3,
+          "duplicate": 1,
+          "future_date": 1,
+          "incomplete": 1,
+          "invalid": 2,
+          "stale": 1,
+          "unknown_date": 1,
+          "unknown_fingerprint": 0,
+          "zero_identifier_anomaly": 1
+        },
+        "index": 74.493565,
+        "exact_index_fraction": "14898713/200000",
+        "scores": {
+          "volume": 0.999571,
+          "redundancy": 0.8333333333333334,
+          "relevance": 0.5,
+          "quality": 0.7166666666666667
+        },
+        "delta_from_baseline_points": 0.0,
+        "file_diagnostics": {
+          "status": "not_saved_for_historical_six_row_trial"
+        },
+        "raw_index_after_merge": 74.493565,
+        "merge_delta_points": 0
+      },
+      {
+        "case": "unused_days_1.2",
+        "changed_parameter": "unused_days",
+        "factor": 1.2,
+        "parameters": {
+          "weights": {
+            "volume": 0.15,
+            "quality": 0.4,
+            "relevance": 0.2,
+            "redundancy": 0.25
+          },
+          "quality_weights": {
+            "anomaly": 0.1,
+            "invalid": 0.3,
+            "conflict": 0.2,
+            "incomplete": 0.4
+          },
+          "volume_budget_bytes": 1000000,
+          "stale_days": 365,
+          "unused_days": 438
+        },
+        "counts": {
+          "anomaly": 1,
+          "conflict": 3,
+          "current": 3,
+          "duplicate": 1,
+          "future_date": 1,
+          "incomplete": 1,
+          "invalid": 2,
+          "stale": 1,
+          "unknown_date": 1,
+          "unknown_fingerprint": 0,
+          "zero_identifier_anomaly": 1
+        },
+        "index": 74.493565,
+        "exact_index_fraction": "14898713/200000",
+        "scores": {
+          "volume": 0.999571,
+          "redundancy": 0.8333333333333334,
+          "relevance": 0.5,
+          "quality": 0.7166666666666667
+        },
+        "delta_from_baseline_points": 0.0,
+        "file_diagnostics": {
+          "status": "not_saved_for_historical_six_row_trial"
+        },
+        "raw_index_after_merge": 74.493565,
+        "merge_delta_points": 0
+      }
+    ]
+  },
+  "conditional_forecast_counters_98": [
+    {
+      "scenario": "observed_baseline",
+      "status": "saved_observation",
+      "projection_counts": {
+        "stale": 14,
+        "anomaly": 8,
+        "current": 65,
+        "invalid": 19,
+        "conflict": 20,
+        "duplicate": 15,
+        "incomplete": 5,
+        "future_date": 8,
+        "unknown_date": 11,
+        "unknown_fingerprint": 0,
+        "zero_identifier_anomaly": 1
+      },
+      "index": 84.33259322010741,
+      "delta_points": 0
+    },
+    {
+      "scenario": "merge_only",
+      "status": "conditional_forecast_not_executed",
+      "projection_counts": {
+        "stale": 14,
+        "anomaly": 8,
+        "current": 65,
+        "invalid": 19,
+        "conflict": 20,
+        "duplicate": 15,
+        "incomplete": 5,
+        "future_date": 8,
+        "unknown_date": 11,
+        "unknown_fingerprint": 0,
+        "zero_identifier_anomaly": 1
+      },
+      "index": 84.33259322010741,
+      "delta_points": 0.0
+    },
+    {
+      "scenario": "relevance_only",
+      "status": "conditional_forecast_not_executed",
+      "projection_counts": {
+        "stale": 0,
+        "anomaly": 1,
+        "current": 98,
+        "invalid": 19,
+        "conflict": 20,
+        "duplicate": 15,
+        "incomplete": 5,
+        "future_date": 0,
+        "unknown_date": 0,
+        "unknown_fingerprint": 0,
+        "zero_identifier_anomaly": 1
+      },
+      "index": 91.35300138337271,
+      "delta_points": 7.0204081632653015
+    },
+    {
+      "scenario": "quality_only",
+      "status": "conditional_forecast_not_executed",
+      "projection_counts": {
+        "stale": 14,
+        "anomaly": 8,
+        "current": 65,
+        "invalid": 0,
+        "conflict": 0,
+        "duplicate": 15,
+        "incomplete": 0,
+        "future_date": 8,
+        "unknown_date": 11,
+        "unknown_fingerprint": 0,
+        "zero_identifier_anomaly": 0
+      },
+      "index": 89.10810342418904,
+      "delta_points": 4.775510204081627
+    },
+    {
+      "scenario": "combined_conditional",
+      "status": "conditional_forecast_not_executed",
+      "projection_counts": {
+        "stale": 0,
+        "anomaly": 0,
+        "current": 98,
+        "invalid": 0,
+        "conflict": 0,
+        "duplicate": 15,
+        "incomplete": 0,
+        "future_date": 0,
+        "unknown_date": 0,
+        "unknown_fingerprint": 0,
+        "zero_identifier_anomaly": 0
+      },
+      "index": 96.16932791398496,
+      "delta_points": 11.836734693877546
+    }
+  ],
+  "limits": [
+    "Index is SourceRecord-based; does not measure GoldenSupplier quality.",
+    "All observed source rows and stored import files are retained; no actual cleanup or physical storage/energy saving is established.",
+    "Changes from 8 to 98 records measure composition and denominator changes.",
+    "Forecast counts and duplicate grouping are conditional, not achieved by editing real records.",
+    "Unchanged date counts at 292/365/438 days apply only to this fixed fixture distribution.",
+    "Dates of file access were saved for 98-row state; not for isolated historical six-row trial."
+  ]
+}

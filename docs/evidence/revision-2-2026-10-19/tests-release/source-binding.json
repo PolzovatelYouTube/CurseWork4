@@ -1,0 +1,15 @@
+{
+  "source_manifest": "source-manifest.json",
+  "source_manifest_sha256": "d5dbe22e758430e5e323d8f26308d26c653302b1275f7eecc76ab77eb4e525c3",
+  "python_code_sha256": "d4d561545cc84b1332c20962f9a2d667d78da575681cd499118fbe3bf8ac1bfd",
+  "dirty": true,
+  "conditions": "application/config/template/dependency tree frozen for final 197-test run and final 6/90 experiments; manifest captures that dirty tree, not just base commit",
+  "intermediate_runs_preserved": [
+    "tests-attempt1",
+    "tests-final",
+    "tests-confirmed",
+    "experiment-attempt1",
+    "experiment-attempt2"
+  ],
+  "previous_revision_evidence": "revision-2026-10-19 left unchanged"
+}

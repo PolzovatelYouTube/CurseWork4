@@ -1,0 +1,41 @@
+{
+  "git_head": "d7a5f95e3140dd692de025dc45fe353b4a8ebcc1",
+  "application_image": "sha256:3436a7d80b940cd0f5968bbc88fbf2bd4f69f21522f6ddee9d5f9c5150225a6f",
+  "postgres_image": "sha256:b0f9560a2de083e2cc7382e75f808c7381a32852a7ec49117deedb300e552b24",
+  "network_name": "coursework25-20261011",
+  "network_internal": true,
+  "postgres_container": "coursework25-db-20261011",
+  "test_container": "coursework25-tests-20261011",
+  "published_ports": [],
+  "production_volumes_attached": false,
+  "production_database_used": false,
+  "source_mount_read_only": true,
+  "ephemeral_storage": {
+    "postgres": "/var/lib/postgresql/data tmpfs limit 1073741824 bytes",
+    "application": "/test-run tmpfs limit 1073741824 bytes"
+  },
+  "runner_command": [
+    "python",
+    "/app/docs/evidence/run-tests-2-5.py"
+  ],
+  "settings": "config.test_settings",
+  "test_labels": [
+    "apps.sources",
+    "apps.suppliers",
+    "apps.quality",
+    "apps.audit"
+  ],
+  "application_exit_code": 0,
+  "postgres_container_removed": true,
+  "internal_network_removed": true,
+  "application_test_container_removed": true,
+  "cleanup_outputs": [
+    "coursework25-db-20261011",
+    "coursework25-db-20261011",
+    "coursework25-20261011"
+  ],
+  "application_source_changed": false,
+  "existing_document_sections_rewritten": false,
+  "image_sources_used": false,
+  "timing_limitations": "single sequential functional run in WSL2 Docker; tmpfs storage; not a performance/storage/energy benchmark"
+}

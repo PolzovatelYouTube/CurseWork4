@@ -1,0 +1,33 @@
+{
+  "started_at_utc": "2026-10-11T19:01:48.157542+00:00",
+  "python": "3.12.15 (main, Oct  6 2026, 02:02:22) [GCC 14.2.0]",
+  "platform": "Linux-6.6.114.1-microsoft-standard-WSL2-x86_64-with-glibc2.41",
+  "visible_cpu_count": 24,
+  "packages": {
+    "Django": "5.2.17",
+    "psycopg": "3.2.10",
+    "celery": "5.6.2",
+    "redis": "6.4.0",
+    "openpyxl": "3.1.5",
+    "requests": "2.32.5",
+    "djangorestframework": "3.16.1",
+    "gunicorn": "23.0.0",
+    "whitenoise": "6.9.0"
+  },
+  "settings": "config.test_settings",
+  "test_labels": [
+    "apps.sources",
+    "apps.suppliers",
+    "apps.quality",
+    "apps.audit"
+  ],
+  "network": "disposable internal Docker network; no production containers attached",
+  "source_mount": "/app read-only; current workspace, not source copy inside image",
+  "file_storage": "/test-run tmpfs and test-created temporary directories",
+  "task_execution": "services called synchronously; mocked dispatch/network where defined by tests",
+  "database_names": {
+    "default": "test_coursework25_synthetic",
+    "restore": "test_coursework25_synthetic_restore_target"
+  },
+  "postgresql": "PostgreSQL 17.11 on x86_64-pc-linux-musl, compiled by gcc (Alpine 15.2.0) 15.2.0, 64-bit"
+}

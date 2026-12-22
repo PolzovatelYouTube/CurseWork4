@@ -1,0 +1,1678 @@
+{
+  "schema_version": 1,
+  "seed": "deterministic-2026-10-11",
+  "synthetic": true,
+  "reference_date": "2026-10-11",
+  "sources": [
+    {
+      "code": "demo-20261011-erp",
+      "name": "Синтетические данные — ERP — 11.10.2026",
+      "file": "erp-synthetic.xlsx",
+      "department": "Условная ERP",
+      "rows": 30,
+      "bytes": 7033,
+      "sha256": "4bf962664e124709c2069bf9c8c4cfc0f5bcb64eea0aae1ae50ae89482916de3"
+    },
+    {
+      "code": "demo-20261011-procurement",
+      "name": "Синтетические данные — закупки — 11.10.2026",
+      "file": "procurement-synthetic.xlsx",
+      "department": "Условные закупки",
+      "rows": 30,
+      "bytes": 7162,
+      "sha256": "dea1b1af10bbb99c4f0bc05f00272337e3bc2c363bc43c7409bf877b25148501"
+    },
+    {
+      "code": "demo-20261011-accounting",
+      "name": "Синтетические данные — бухгалтерия — 11.10.2026",
+      "file": "accounting-synthetic.xlsx",
+      "department": "Условная бухгалтерия",
+      "rows": 30,
+      "bytes": 7041,
+      "sha256": "e5b46c72ef99bdf193eabe97653c0072167f35edd5d34d8e20a75da84bcfa1e5"
+    }
+  ],
+  "records": [
+    {
+      "source_id": "DEMO-1-001",
+      "name": "ООО «Кварцевый горизонт»",
+      "inn": "9901000010",
+      "kpp": "990101001",
+      "ogrn": "1269901000016",
+      "address": "Демо-город 1, улица Кварцевый, дом 8",
+      "phone": "+70001000001",
+      "email": "supplier-1@example.invalid",
+      "bank_details": "СИНТЕТИЧЕСКИЕ РЕКВИЗИТЫ 1; не для платежей",
+      "status": "active",
+      "source_updated_at": "2026-10-01T09:00:00",
+      "entity": "SYNTHETIC-SUPPLIER-1",
+      "cases": [
+        "exact_duplicate_across_three_sources"
+      ],
+      "source_code": "demo-20261011-erp"
+    },
+    {
+      "source_id": "DEMO-1-002",
+      "name": "ООО «Латунная спираль»",
+      "inn": "9901000027",
+      "kpp": "990101001",
+      "ogrn": "1269901000027",
+      "address": "Демо-город 2, улица Латунная, дом 9",
+      "phone": "+70001000002",
+      "email": "supplier-2@example.invalid",
+      "bank_details": "СИНТЕТИЧЕСКИЕ РЕКВИЗИТЫ 2; не для платежей",
+      "status": "active",
+      "source_updated_at": "2026-10-01T09:00:00",
+      "entity": "SYNTHETIC-SUPPLIER-2",
+      "cases": [
+        "exact_duplicate_across_three_sources"
+      ],
+      "source_code": "demo-20261011-erp"
+    },
+    {
+      "source_id": "DEMO-1-003",
+      "name": "ООО «Роторный контур»",
+      "inn": "9901000034",
+      "kpp": "990101001",
+      "ogrn": "1269901000038",
+      "address": "Демо-город 3, улица Роторный, дом 10",
+      "phone": "+70001000003",
+      "email": "supplier-3@example.invalid",
+      "bank_details": "СИНТЕТИЧЕСКИЕ РЕКВИЗИТЫ 3; не для платежей",
+      "status": "active",
+      "source_updated_at": "2026-10-01T09:00:00",
+      "entity": "SYNTHETIC-SUPPLIER-3",
+      "cases": [
+        "exact_duplicate_across_three_sources"
+      ],
+      "source_code": "demo-20261011-erp"
+    },
+    {
+      "source_id": "DEMO-1-004",
+      "name": "ООО «Керамическая радуга»",
+      "inn": "9901000041",
+      "kpp": "990101001",
+      "ogrn": "1269901000049",
+      "address": "Демо-город 4, улица Керамическая, дом 11",
+      "phone": "+70001000004",
+      "email": "supplier-4@example.invalid",
+      "bank_details": "СИНТЕТИЧЕСКИЕ РЕКВИЗИТЫ 4; не для платежей",
+      "status": "active",
+      "source_updated_at": "2026-10-01T09:00:00",
+      "entity": "SYNTHETIC-SUPPLIER-4",
+      "cases": [
+        "exact_duplicate_across_three_sources"
+      ],
+      "source_code": "demo-20261011-erp"
+    },
+    {
+      "source_id": "DEMO-1-005",
+      "name": "ООО «Полярный кабель»",
+      "inn": "9901000059",
+      "kpp": "990101001",
+      "ogrn": "1269901000050",
+      "address": "Демо-город 5, улица Полярный, дом 12",
+      "phone": "+70001000005",
+      "email": "supplier-5@example.invalid",
+      "bank_details": "СИНТЕТИЧЕСКИЕ РЕКВИЗИТЫ 5; не для платежей",
+      "status": "active",
+      "source_updated_at": "2026-10-01T09:00:00",
+      "entity": "SYNTHETIC-SUPPLIER-5",
+      "cases": [
+        "same_inn_conflicting_address"
+      ],
+      "source_code": "demo-20261011-erp"
+    },
+    {
+      "source_id": "DEMO-1-006",
+      "name": "ООО «Гранитный импульс»",
+      "inn": "9901000066",
+      "kpp": "990101001",
+      "ogrn": "1269901000060",
+      "address": "Демо-город 6, улица Гранитный, дом 13",
+      "phone": "+70001000006",
+      "email": "supplier-6@example.invalid",
+      "bank_details": "СИНТЕТИЧЕСКИЕ РЕКВИЗИТЫ 6; не для платежей",
+      "status": "active",
+      "source_updated_at": "2026-10-01T09:00:00",
+      "entity": "SYNTHETIC-SUPPLIER-6",
+      "cases": [
+        "same_inn_conflicting_address"
+      ],
+      "source_code": "demo-20261011-erp"
+    },
+    {
+      "source_id": "DEMO-1-007",
+      "name": "ООО «Медная орбита»",
+      "inn": "9901000073",
+      "kpp": "990101001",
+      "ogrn": "1269901000071",
+      "address": "Демо-город 7, улица Медная, дом 14",
+      "phone": "+70001000007",
+      "email": "supplier-7@example.invalid",
+      "bank_details": "СИНТЕТИЧЕСКИЕ РЕКВИЗИТЫ 7; не для платежей",
+      "status": "active",
+      "source_updated_at": "2026-10-01T09:00:00",
+      "entity": "SYNTHETIC-SUPPLIER-7",
+      "cases": [
+        "same_inn_conflicting_address"
+      ],
+      "source_code": "demo-20261011-erp"
+    },
+    {
+      "source_id": "DEMO-1-008",
+      "name": "ООО «Алмазная ступень»",
+      "inn": "9901000080",
+      "kpp": "990101001",
+      "ogrn": "1269901000082",
+      "address": "Демо-город 8, улица Алмазная, дом 15",
+      "phone": "+70001000008",
+      "email": "supplier-8@example.invalid",
+      "bank_details": "СИНТЕТИЧЕСКИЕ РЕКВИЗИТЫ 8; не для платежей",
+      "status": "active",
+      "source_updated_at": "2026-10-01T09:00:00",
+      "entity": "SYNTHETIC-SUPPLIER-8",
+      "cases": [
+        "same_inn_conflicting_address"
+      ],
+      "source_code": "demo-20261011-erp"
+    },
+    {
+      "source_id": "DEMO-1-009",
+      "name": "ООО «Сапфировый мост»",
+      "inn": "9901000098",
+      "kpp": "990101001",
+      "ogrn": "1269901000093",
+      "address": "Демо-город 9, улица Сапфировый, дом 16",
+      "phone": "+70001000009",
+      "email": "supplier-9@example.invalid",
+      "bank_details": "СИНТЕТИЧЕСКИЕ РЕКВИЗИТЫ 9; не для платежей",
+      "status": "active",
+      "source_updated_at": "2026-10-01T09:00:00",
+      "entity": "SYNTHETIC-SUPPLIER-9",
+      "cases": [
+        "normalization_of_name_phone_email"
+      ],
+      "source_code": "demo-20261011-erp"
+    },
+    {
+      "source_id": "DEMO-1-010",
+      "name": "ООО «Термальный вектор»",
+      "inn": "9901000108",
+      "kpp": "990101001",
+      "ogrn": "1269901000104",
+      "address": "Демо-город 10, улица Термальный, дом 17",
+      "phone": "+70001000010",
+      "email": "supplier-10@example.invalid",
+      "bank_details": "СИНТЕТИЧЕСКИЕ РЕКВИЗИТЫ 10; не для платежей",
+      "status": "active",
+      "source_updated_at": "2026-10-01T09:00:00",
+      "entity": "SYNTHETIC-SUPPLIER-10",
+      "cases": [
+        "fuzzy_match_same_phone_name_variant"
+      ],
+      "source_code": "demo-20261011-erp"
+    },
+    {
+      "source_id": "DEMO-1-011",
+      "name": "ООО «Вольфрамовый берег»",
+      "inn": "9901000115",
+      "kpp": "990101001",
+      "ogrn": "1269901000115",
+      "address": "Демо-город 11, улица Вольфрамовый, дом 18",
+      "phone": "+70001000011",
+      "email": "supplier-11@example.invalid",
+      "bank_details": "СИНТЕТИЧЕСКИЕ РЕКВИЗИТЫ 11; не для платежей",
+      "status": "active",
+      "source_updated_at": "2024-02-10T09:00:00",
+      "entity": "SYNTHETIC-SUPPLIER-11",
+      "cases": [
+        "same_entity_different_dates"
+      ],
+      "source_code": "demo-20261011-erp"
+    },
+    {
+      "source_id": "DEMO-1-012",
+      "name": "ООО «Нефритовая опора»",
+      "inn": "9901000122",
+      "kpp": "990101001",
+      "ogrn": "1269901000126",
+      "address": "Демо-город 12, улица Нефритовая, дом 19",
+      "phone": "+70001000012",
+      "email": "supplier-12@example.invalid",
+      "bank_details": "СИНТЕТИЧЕСКИЕ РЕКВИЗИТЫ 12; не для платежей",
+      "status": "active",
+      "source_updated_at": "2026-10-01T09:00:00",
+      "entity": "SYNTHETIC-SUPPLIER-12",
+      "cases": [
+        "complete_current_unique"
+      ],
+      "source_code": "demo-20261011-erp"
+    },
+    {
+      "source_id": "DEMO-1-013",
+      "name": "ООО «Дельта резерв»",
+      "inn": "9901000130",
+      "kpp": "990101001",
+      "ogrn": "1269901000137",
+      "address": "Демо-город 13, улица Дельта, дом 20",
+      "phone": "+70001000013",
+      "email": "broken-email",
+      "bank_details": "СИНТЕТИЧЕСКИЕ РЕКВИЗИТЫ 13; не для платежей",
+      "status": "active",
+      "source_updated_at": "2023-06-10T09:00:00",
+      "entity": "SYNTHETIC-SUPPLIER-13",
+      "cases": [
+        "stale_date",
+        "invalid_email"
+      ],
+      "source_code": "demo-20261011-erp"
+    },
+    {
+      "source_id": "DEMO-1-014",
+      "name": "ООО «Маяк оснастка»",
+      "inn": "9901000148",
+      "kpp": "990101001",
+      "ogrn": "1269901000148",
+      "address": "Демо-город 14, улица Маяк, дом 21",
+      "phone": "+70001000014",
+      "email": "supplier-14@example.invalid",
+      "bank_details": "СИНТЕТИЧЕСКИЕ РЕКВИЗИТЫ 14; не для платежей",
+      "status": "active",
+      "source_updated_at": "2023-06-10T09:00:00",
+      "entity": "SYNTHETIC-SUPPLIER-14",
+      "cases": [
+        "stale_date",
+        "invalid_inn_checksum"
+      ],
+      "source_code": "demo-20261011-erp"
+    },
+    {
+      "source_id": "DEMO-1-015",
+      "name": "ООО «Атриум порошки»",
+      "inn": "9901000154",
+      "kpp": "990101001",
+      "ogrn": "1269901000159",
+      "address": "Демо-город 15, улица Атриум, дом 22",
+      "phone": "123",
+      "email": "supplier-15@example.invalid",
+      "bank_details": "СИНТЕТИЧЕСКИЕ РЕКВИЗИТЫ 15; не для платежей",
+      "status": "active",
+      "source_updated_at": "2023-06-10T09:00:00",
+      "entity": "SYNTHETIC-SUPPLIER-15",
+      "cases": [
+        "stale_date",
+        "invalid_phone"
+      ],
+      "source_code": "demo-20261011-erp"
+    },
+    {
+      "source_id": "DEMO-1-016",
+      "name": "",
+      "inn": "9901000161",
+      "kpp": "990101001",
+      "ogrn": "1269901000160",
+      "address": "Демо-город 16, улица Зенит, дом 23",
+      "phone": "+70001000016",
+      "email": "supplier-16@example.invalid",
+      "bank_details": "СИНТЕТИЧЕСКИЕ РЕКВИЗИТЫ 16; не для платежей",
+      "status": "active",
+      "source_updated_at": "2023-06-10T09:00:00",
+      "entity": "SYNTHETIC-SUPPLIER-16",
+      "cases": [
+        "stale_date",
+        "required_name_missing"
+      ],
+      "source_code": "demo-20261011-erp"
+    },
+    {
+      "source_id": "DEMO-1-017",
+      "name": "ООО «Бриз подшипник»",
+      "inn": "9901000179",
+      "kpp": "BAD-KPP",
+      "ogrn": "1269901000170",
+      "address": "Демо-город 17, улица Бриз, дом 24",
+      "phone": "+70001000017",
+      "email": "supplier-17@example.invalid",
+      "bank_details": "СИНТЕТИЧЕСКИЕ РЕКВИЗИТЫ 17; не для платежей",
+      "status": "active",
+      "source_updated_at": "",
+      "entity": "SYNTHETIC-SUPPLIER-17",
+      "cases": [
+        "unknown_date",
+        "invalid_kpp"
+      ],
+      "source_code": "demo-20261011-erp"
+    },
+    {
+      "source_id": "DEMO-1-018",
+      "name": "ООО «Риф агрегаты»",
+      "inn": "9901000186",
+      "kpp": "990101001",
+      "ogrn": "1269901000181",
+      "address": "",
+      "phone": "+70001000018",
+      "email": "supplier-18@example.invalid",
+      "bank_details": "СИНТЕТИЧЕСКИЕ РЕКВИЗИТЫ 18; не для платежей",
+      "status": "active",
+      "source_updated_at": "",
+      "entity": "SYNTHETIC-SUPPLIER-18",
+      "cases": [
+        "unknown_date",
+        "address_missing"
+      ],
+      "source_code": "demo-20261011-erp"
+    },
+    {
+      "source_id": "DEMO-1-019",
+      "name": "ООО «Лира смазки»",
+      "inn": "9901000193",
+      "kpp": "990101001",
+      "ogrn": "1269901000192",
+      "address": "Демо-город 19, улица Лира, дом 26",
+      "phone": "+70001000019",
+      "email": "",
+      "bank_details": "СИНТЕТИЧЕСКИЕ РЕКВИЗИТЫ 19; не для платежей",
+      "status": "active",
+      "source_updated_at": "",
+      "entity": "SYNTHETIC-SUPPLIER-19",
+      "cases": [
+        "unknown_date",
+        "email_missing"
+      ],
+      "source_code": "demo-20261011-erp"
+    },
+    {
+      "source_id": "DEMO-1-020",
+      "name": "ООО «Сфера инструменты»",
+      "inn": "9901000203",
+      "kpp": "990101001",
+      "ogrn": "1269901000203",
+      "address": "Демо-город 20, улица Сфера, дом 27",
+      "phone": "+70001000020",
+      "email": "supplier-20@example.invalid",
+      "bank_details": "СИНТЕТИЧЕСКИЕ РЕКВИЗИТЫ 20; не для платежей",
+      "status": "active",
+      "source_updated_at": "2027-06-10T09:00:00",
+      "entity": "SYNTHETIC-SUPPLIER-20",
+      "cases": [
+        "future_date"
+      ],
+      "source_code": "demo-20261011-erp"
+    },
+    {
+      "source_id": "DEMO-1-021",
+      "name": "ООО «Арктур насосы»",
+      "inn": "9901000210",
+      "kpp": "990101001",
+      "ogrn": "1269901000214",
+      "address": "Демо-город 21, улица Арктур, дом 28",
+      "phone": "+70001000021",
+      "email": "supplier-21@example.invalid",
+      "bank_details": "СИНТЕТИЧЕСКИЕ РЕКВИЗИТЫ 21; не для платежей",
+      "status": "active",
+      "source_updated_at": "2027-06-10T09:00:00",
+      "entity": "SYNTHETIC-SUPPLIER-21",
+      "cases": [
+        "future_date"
+      ],
+      "source_code": "demo-20261011-erp"
+    },
+    {
+      "source_id": "DEMO-1-022",
+      "name": "ООО «Оникс каркасы»",
+      "inn": "9901000228",
+      "kpp": "990101001",
+      "ogrn": "1269901000225",
+      "address": "Демо-город 22, улица Оникс, дом 29",
+      "phone": "+70001000022",
+      "email": "supplier-22@example.invalid",
+      "bank_details": "СИНТЕТИЧЕСКИЕ РЕКВИЗИТЫ 22; не для платежей",
+      "status": "active",
+      "source_updated_at": "2026-10-01T09:00:00",
+      "entity": "SYNTHETIC-SUPPLIER-22",
+      "cases": [
+        "complete_current_unique"
+      ],
+      "source_code": "demo-20261011-erp"
+    },
+    {
+      "source_id": "DEMO-1-023",
+      "name": "ООО «Янтарь изоляторы»",
+      "inn": "9901000235",
+      "kpp": "990101001",
+      "ogrn": "1269901000236",
+      "address": "Демо-город 23, улица Янтарь, дом 30",
+      "phone": "+70001000023",
+      "email": "supplier-23@example.invalid",
+      "bank_details": "СИНТЕТИЧЕСКИЕ РЕКВИЗИТЫ 23; не для платежей",
+      "status": "active",
+      "source_updated_at": "2026-10-01T09:00:00",
+      "entity": "SYNTHETIC-SUPPLIER-23",
+      "cases": [
+        "complete_current_unique"
+      ],
+      "source_code": "demo-20261011-erp"
+    },
+    {
+      "source_id": "DEMO-1-024",
+      "name": "ООО «Азимут крепёж»",
+      "inn": "9901000242",
+      "kpp": "990101001",
+      "ogrn": "1269901000247",
+      "address": "Демо-город 24, улица Азимут, дом 31",
+      "phone": "+70001000024",
+      "email": "supplier-24@example.invalid",
+      "bank_details": "СИНТЕТИЧЕСКИЕ РЕКВИЗИТЫ 24; не для платежей",
+      "status": "active",
+      "source_updated_at": "2026-10-01T09:00:00",
+      "entity": "SYNTHETIC-SUPPLIER-24",
+      "cases": [
+        "complete_current_unique"
+      ],
+      "source_code": "demo-20261011-erp"
+    },
+    {
+      "source_id": "DEMO-1-025",
+      "name": "ООО «Парус компоненты»",
+      "inn": "9901000250",
+      "kpp": "990101001",
+      "ogrn": "1269901000258",
+      "address": "Демо-город 25, улица Парус, дом 32",
+      "phone": "+70001000025",
+      "email": "supplier-25@example.invalid",
+      "bank_details": "СИНТЕТИЧЕСКИЕ РЕКВИЗИТЫ 25; не для платежей",
+      "status": "active",
+      "source_updated_at": "2026-10-01T09:00:00",
+      "entity": "SYNTHETIC-SUPPLIER-25",
+      "cases": [
+        "complete_current_unique"
+      ],
+      "source_code": "demo-20261011-erp"
+    },
+    {
+      "source_id": "DEMO-1-026",
+      "name": "ООО «Факел трубопровод»",
+      "inn": "9901000267",
+      "kpp": "990101001",
+      "ogrn": "1269901000269",
+      "address": "Демо-город 26, улица Факел, дом 33",
+      "phone": "+70001000026",
+      "email": "supplier-26@example.invalid",
+      "bank_details": "СИНТЕТИЧЕСКИЕ РЕКВИЗИТЫ 26; не для платежей",
+      "status": "active",
+      "source_updated_at": "2026-10-01T09:00:00",
+      "entity": "SYNTHETIC-SUPPLIER-26",
+      "cases": [
+        "complete_current_unique"
+      ],
+      "source_code": "demo-20261011-erp"
+    },
+    {
+      "source_id": "DEMO-1-027",
+      "name": "ООО «Титан защитные покрытия»",
+      "inn": "9901000274",
+      "kpp": "990101001",
+      "ogrn": "1269901000270",
+      "address": "Демо-город 27, улица Титан, дом 34",
+      "phone": "+70001000027",
+      "email": "supplier-27@example.invalid",
+      "bank_details": "СИНТЕТИЧЕСКИЕ РЕКВИЗИТЫ 27; не для платежей",
+      "status": "active",
+      "source_updated_at": "2026-10-01T09:00:00",
+      "entity": "SYNTHETIC-SUPPLIER-27",
+      "cases": [
+        "complete_current_unique"
+      ],
+      "source_code": "demo-20261011-erp"
+    },
+    {
+      "source_id": "DEMO-1-028",
+      "name": "ООО «Вега прокат»",
+      "inn": "9901000281",
+      "kpp": "990101001",
+      "ogrn": "1269901000280",
+      "address": "Демо-город 28, улица Вега, дом 35",
+      "phone": "+70001000028",
+      "email": "supplier-28@example.invalid",
+      "bank_details": "СИНТЕТИЧЕСКИЕ РЕКВИЗИТЫ 28; не для платежей",
+      "status": "active",
+      "source_updated_at": "2026-10-01T09:00:00",
+      "entity": "SYNTHETIC-SUPPLIER-28",
+      "cases": [
+        "complete_current_unique"
+      ],
+      "source_code": "demo-20261011-erp"
+    },
+    {
+      "source_id": "DEMO-1-029",
+      "name": "ООО «Кедр фильтры»",
+      "inn": "9901000299",
+      "kpp": "990101001",
+      "ogrn": "1269901000291",
+      "address": "Демо-город 29, улица Кедр, дом 36",
+      "phone": "+70001000029",
+      "email": "supplier-29@example.invalid",
+      "bank_details": "СИНТЕТИЧЕСКИЕ РЕКВИЗИТЫ 29; не для платежей",
+      "status": "active",
+      "source_updated_at": "2026-10-01T09:00:00",
+      "entity": "SYNTHETIC-SUPPLIER-29",
+      "cases": [
+        "complete_current_unique"
+      ],
+      "source_code": "demo-20261011-erp"
+    },
+    {
+      "source_id": "DEMO-1-030",
+      "name": "ООО «Лотос датчики»",
+      "inn": "9901000309",
+      "kpp": "990101001",
+      "ogrn": "1269901000302",
+      "address": "Демо-город 30, улица Лотос, дом 37",
+      "phone": "+70001000030",
+      "email": "supplier-30@example.invalid",
+      "bank_details": "СИНТЕТИЧЕСКИЕ РЕКВИЗИТЫ 30; не для платежей",
+      "status": "active",
+      "source_updated_at": "2026-10-01T09:00:00",
+      "entity": "SYNTHETIC-SUPPLIER-30",
+      "cases": [
+        "complete_current_unique"
+      ],
+      "source_code": "demo-20261011-erp"
+    },
+    {
+      "source_id": "DEMO-2-001",
+      "name": "ООО «Кварцевый горизонт»",
+      "inn": "9901000010",
+      "kpp": "990101001",
+      "ogrn": "1269901000016",
+      "address": "Демо-город 1, улица Кварцевый, дом 8",
+      "phone": "+70001000001",
+      "email": "supplier-1@example.invalid",
+      "bank_details": "СИНТЕТИЧЕСКИЕ РЕКВИЗИТЫ 1; не для платежей",
+      "status": "active",
+      "source_updated_at": "2026-10-01T09:00:00",
+      "entity": "SYNTHETIC-SUPPLIER-1",
+      "cases": [
+        "exact_duplicate_across_three_sources"
+      ],
+      "source_code": "demo-20261011-procurement"
+    },
+    {
+      "source_id": "DEMO-2-002",
+      "name": "ООО «Латунная спираль»",
+      "inn": "9901000027",
+      "kpp": "990101001",
+      "ogrn": "1269901000027",
+      "address": "Демо-город 2, улица Латунная, дом 9",
+      "phone": "+70001000002",
+      "email": "supplier-2@example.invalid",
+      "bank_details": "СИНТЕТИЧЕСКИЕ РЕКВИЗИТЫ 2; не для платежей",
+      "status": "active",
+      "source_updated_at": "2026-10-01T09:00:00",
+      "entity": "SYNTHETIC-SUPPLIER-2",
+      "cases": [
+        "exact_duplicate_across_three_sources"
+      ],
+      "source_code": "demo-20261011-procurement"
+    },
+    {
+      "source_id": "DEMO-2-003",
+      "name": "ООО «Роторный контур»",
+      "inn": "9901000034",
+      "kpp": "990101001",
+      "ogrn": "1269901000038",
+      "address": "Демо-город 3, улица Роторный, дом 10",
+      "phone": "+70001000003",
+      "email": "supplier-3@example.invalid",
+      "bank_details": "СИНТЕТИЧЕСКИЕ РЕКВИЗИТЫ 3; не для платежей",
+      "status": "active",
+      "source_updated_at": "2026-10-01T09:00:00",
+      "entity": "SYNTHETIC-SUPPLIER-3",
+      "cases": [
+        "exact_duplicate_across_three_sources"
+      ],
+      "source_code": "demo-20261011-procurement"
+    },
+    {
+      "source_id": "DEMO-2-004",
+      "name": "ООО «Керамическая радуга»",
+      "inn": "9901000041",
+      "kpp": "990101001",
+      "ogrn": "1269901000049",
+      "address": "Демо-город 4, улица Керамическая, дом 11",
+      "phone": "+70001000004",
+      "email": "supplier-4@example.invalid",
+      "bank_details": "СИНТЕТИЧЕСКИЕ РЕКВИЗИТЫ 4; не для платежей",
+      "status": "active",
+      "source_updated_at": "2026-10-01T09:00:00",
+      "entity": "SYNTHETIC-SUPPLIER-4",
+      "cases": [
+        "exact_duplicate_across_three_sources"
+      ],
+      "source_code": "demo-20261011-procurement"
+    },
+    {
+      "source_id": "DEMO-2-005",
+      "name": "ООО «Полярный кабель»",
+      "inn": "9901000059",
+      "kpp": "990101001",
+      "ogrn": "1269901000050",
+      "address": "Демо-город 5, площадка 2, строение 15",
+      "phone": "+70001000005",
+      "email": "supplier-5@example.invalid",
+      "bank_details": "СИНТЕТИЧЕСКИЕ РЕКВИЗИТЫ 5; не для платежей",
+      "status": "active",
+      "source_updated_at": "2026-10-01T09:00:00",
+      "entity": "SYNTHETIC-SUPPLIER-5",
+      "cases": [
+        "same_inn_conflicting_address"
+      ],
+      "source_code": "demo-20261011-procurement"
+    },
+    {
+      "source_id": "DEMO-2-006",
+      "name": "ООО «Гранитный импульс»",
+      "inn": "9901000066",
+      "kpp": "990101001",
+      "ogrn": "1269901000060",
+      "address": "Демо-город 6, площадка 2, строение 16",
+      "phone": "+70001000006",
+      "email": "supplier-6@example.invalid",
+      "bank_details": "СИНТЕТИЧЕСКИЕ РЕКВИЗИТЫ 6; не для платежей",
+      "status": "active",
+      "source_updated_at": "2026-10-01T09:00:00",
+      "entity": "SYNTHETIC-SUPPLIER-6",
+      "cases": [
+        "same_inn_conflicting_address"
+      ],
+      "source_code": "demo-20261011-procurement"
+    },
+    {
+      "source_id": "DEMO-2-007",
+      "name": "ООО «Медная орбита»",
+      "inn": "9901000073",
+      "kpp": "990101001",
+      "ogrn": "1269901000071",
+      "address": "Демо-город 7, площадка 2, строение 17",
+      "phone": "+70001000007",
+      "email": "supplier-7@example.invalid",
+      "bank_details": "СИНТЕТИЧЕСКИЕ РЕКВИЗИТЫ 7; не для платежей",
+      "status": "active",
+      "source_updated_at": "2026-10-01T09:00:00",
+      "entity": "SYNTHETIC-SUPPLIER-7",
+      "cases": [
+        "same_inn_conflicting_address"
+      ],
+      "source_code": "demo-20261011-procurement"
+    },
+    {
+      "source_id": "DEMO-2-008",
+      "name": "ООО «Алмазная ступень»",
+      "inn": "9901000080",
+      "kpp": "990101001",
+      "ogrn": "1269901000082",
+      "address": "Демо-город 8, площадка 2, строение 18",
+      "phone": "+70001000008",
+      "email": "supplier-8@example.invalid",
+      "bank_details": "СИНТЕТИЧЕСКИЕ РЕКВИЗИТЫ 8; не для платежей",
+      "status": "active",
+      "source_updated_at": "2026-10-01T09:00:00",
+      "entity": "SYNTHETIC-SUPPLIER-8",
+      "cases": [
+        "same_inn_conflicting_address"
+      ],
+      "source_code": "demo-20261011-procurement"
+    },
+    {
+      "source_id": "DEMO-2-009",
+      "name": "Общество с ограниченной ответственностью САПФИРОВЫЙ МОСТ",
+      "inn": "9901000098",
+      "kpp": "990101001",
+      "ogrn": "1269901000093",
+      "address": "Демо-город 9, улица Сапфировый, дом 16",
+      "phone": "8 (000) 100-0009",
+      "email": "SUPPLIER-9@EXAMPLE.INVALID",
+      "bank_details": "СИНТЕТИЧЕСКИЕ РЕКВИЗИТЫ 9; не для платежей",
+      "status": "active",
+      "source_updated_at": "2026-10-01T09:00:00",
+      "entity": "SYNTHETIC-SUPPLIER-9",
+      "cases": [
+        "normalization_of_name_phone_email"
+      ],
+      "source_code": "demo-20261011-procurement"
+    },
+    {
+      "source_id": "DEMO-2-010",
+      "name": "ООО «Термальный вектар»",
+      "inn": "",
+      "kpp": "990101001",
+      "ogrn": "1269901000104",
+      "address": "Демо-город 10, улица Термальный, дом 17",
+      "phone": "+70001000010",
+      "email": "supplier-10@example.invalid",
+      "bank_details": "СИНТЕТИЧЕСКИЕ РЕКВИЗИТЫ 10; не для платежей",
+      "status": "active",
+      "source_updated_at": "2026-10-01T09:00:00",
+      "entity": "SYNTHETIC-SUPPLIER-10",
+      "cases": [
+        "fuzzy_match_same_phone_name_variant"
+      ],
+      "source_code": "demo-20261011-procurement"
+    },
+    {
+      "source_id": "DEMO-2-011",
+      "name": "ООО «Вольфрамовый берег»",
+      "inn": "9901000115",
+      "kpp": "990101001",
+      "ogrn": "1269901000115",
+      "address": "Демо-город 11, улица Вольфрамовый, дом 18",
+      "phone": "+70001000011",
+      "email": "supplier-11@example.invalid",
+      "bank_details": "СИНТЕТИЧЕСКИЕ РЕКВИЗИТЫ 11; не для платежей",
+      "status": "active",
+      "source_updated_at": "",
+      "entity": "SYNTHETIC-SUPPLIER-11",
+      "cases": [
+        "same_entity_different_dates"
+      ],
+      "source_code": "demo-20261011-procurement"
+    },
+    {
+      "source_id": "DEMO-2-012",
+      "name": "ООО «Нефритовая опора»",
+      "inn": "9901000122",
+      "kpp": "990101001",
+      "ogrn": "1269901000126",
+      "address": "Демо-город 12, улица Нефритовая, дом 19",
+      "phone": "+70001000012",
+      "email": "supplier-12@example.invalid",
+      "bank_details": "СИНТЕТИЧЕСКИЕ РЕКВИЗИТЫ 12; не для платежей",
+      "status": "active",
+      "source_updated_at": "2026-10-01T09:00:00",
+      "entity": "SYNTHETIC-SUPPLIER-12",
+      "cases": [
+        "complete_current_unique"
+      ],
+      "source_code": "demo-20261011-procurement"
+    },
+    {
+      "source_id": "DEMO-2-013",
+      "name": "ООО «Эхо измерители»",
+      "inn": "9901000316",
+      "kpp": "990101001",
+      "ogrn": "1269901000313",
+      "address": "Демо-город 31, улица Эхо, дом 38",
+      "phone": "+70001000031",
+      "email": "broken-email",
+      "bank_details": "СИНТЕТИЧЕСКИЕ РЕКВИЗИТЫ 31; не для платежей",
+      "status": "active",
+      "source_updated_at": "2023-06-10T09:00:00",
+      "entity": "SYNTHETIC-SUPPLIER-31",
+      "cases": [
+        "stale_date",
+        "invalid_email"
+      ],
+      "source_code": "demo-20261011-procurement"
+    },
+    {
+      "source_id": "DEMO-2-014",
+      "name": "ООО «Платформа волокна»",
+      "inn": "9901000324",
+      "kpp": "990101001",
+      "ogrn": "1269901000324",
+      "address": "Демо-город 32, улица Платформа, дом 39",
+      "phone": "+70001000032",
+      "email": "supplier-32@example.invalid",
+      "bank_details": "СИНТЕТИЧЕСКИЕ РЕКВИЗИТЫ 32; не для платежей",
+      "status": "active",
+      "source_updated_at": "2023-06-10T09:00:00",
+      "entity": "SYNTHETIC-SUPPLIER-32",
+      "cases": [
+        "stale_date",
+        "invalid_inn_checksum"
+      ],
+      "source_code": "demo-20261011-procurement"
+    },
+    {
+      "source_id": "DEMO-2-015",
+      "name": "ООО «Вулкан редукторы»",
+      "inn": "9901000330",
+      "kpp": "990101001",
+      "ogrn": "1269901000335",
+      "address": "Демо-город 33, улица Вулкан, дом 40",
+      "phone": "123",
+      "email": "supplier-33@example.invalid",
+      "bank_details": "СИНТЕТИЧЕСКИЕ РЕКВИЗИТЫ 33; не для платежей",
+      "status": "active",
+      "source_updated_at": "2023-06-10T09:00:00",
+      "entity": "SYNTHETIC-SUPPLIER-33",
+      "cases": [
+        "stale_date",
+        "invalid_phone"
+      ],
+      "source_code": "demo-20261011-procurement"
+    },
+    {
+      "source_id": "DEMO-2-016",
+      "name": "",
+      "inn": "9901000348",
+      "kpp": "990101001",
+      "ogrn": "1269901000346",
+      "address": "Демо-город 34, улица Ирис, дом 41",
+      "phone": "+70001000034",
+      "email": "supplier-34@example.invalid",
+      "bank_details": "СИНТЕТИЧЕСКИЕ РЕКВИЗИТЫ 34; не для платежей",
+      "status": "active",
+      "source_updated_at": "2023-06-10T09:00:00",
+      "entity": "SYNTHETIC-SUPPLIER-34",
+      "cases": [
+        "stale_date",
+        "required_name_missing"
+      ],
+      "source_code": "demo-20261011-procurement"
+    },
+    {
+      "source_id": "DEMO-2-017",
+      "name": "ООО «Тайга упаковка»",
+      "inn": "9901000355",
+      "kpp": "BAD-KPP",
+      "ogrn": "1269901000357",
+      "address": "Демо-город 35, улица Тайга, дом 42",
+      "phone": "+70001000035",
+      "email": "supplier-35@example.invalid",
+      "bank_details": "СИНТЕТИЧЕСКИЕ РЕКВИЗИТЫ 35; не для платежей",
+      "status": "active",
+      "source_updated_at": "",
+      "entity": "SYNTHETIC-SUPPLIER-35",
+      "cases": [
+        "unknown_date",
+        "invalid_kpp"
+      ],
+      "source_code": "demo-20261011-procurement"
+    },
+    {
+      "source_id": "DEMO-2-018",
+      "name": "ООО «Витраж резина»",
+      "inn": "9901000362",
+      "kpp": "990101001",
+      "ogrn": "1269901000368",
+      "address": "",
+      "phone": "+70001000036",
+      "email": "supplier-36@example.invalid",
+      "bank_details": "СИНТЕТИЧЕСКИЕ РЕКВИЗИТЫ 36; не для платежей",
+      "status": "active",
+      "source_updated_at": "",
+      "entity": "SYNTHETIC-SUPPLIER-36",
+      "cases": [
+        "unknown_date",
+        "address_missing"
+      ],
+      "source_code": "demo-20261011-procurement"
+    },
+    {
+      "source_id": "DEMO-2-019",
+      "name": "ООО «Стрела клапаны»",
+      "inn": "9901000370",
+      "kpp": "990101001",
+      "ogrn": "1269901000379",
+      "address": "Демо-город 37, улица Стрела, дом 44",
+      "phone": "+70001000037",
+      "email": "",
+      "bank_details": "СИНТЕТИЧЕСКИЕ РЕКВИЗИТЫ 37; не для платежей",
+      "status": "active",
+      "source_updated_at": "",
+      "entity": "SYNTHETIC-SUPPLIER-37",
+      "cases": [
+        "unknown_date",
+        "email_missing"
+      ],
+      "source_code": "demo-20261011-procurement"
+    },
+    {
+      "source_id": "DEMO-2-020",
+      "name": "ООО «Облако расходники»",
+      "inn": "9901000387",
+      "kpp": "990101001",
+      "ogrn": "1269901000380",
+      "address": "Демо-город 38, улица Облако, дом 45",
+      "phone": "+70001000038",
+      "email": "supplier-38@example.invalid",
+      "bank_details": "СИНТЕТИЧЕСКИЕ РЕКВИЗИТЫ 38; не для платежей",
+      "status": "active",
+      "source_updated_at": "2027-06-10T09:00:00",
+      "entity": "SYNTHETIC-SUPPLIER-38",
+      "cases": [
+        "future_date"
+      ],
+      "source_code": "demo-20261011-procurement"
+    },
+    {
+      "source_id": "DEMO-2-021",
+      "name": "ООО «Лабиринт станки»",
+      "inn": "9901000394",
+      "kpp": "990101001",
+      "ogrn": "1269901000390",
+      "address": "Демо-город 39, улица Лабиринт, дом 46",
+      "phone": "+70001000039",
+      "email": "supplier-39@example.invalid",
+      "bank_details": "СИНТЕТИЧЕСКИЕ РЕКВИЗИТЫ 39; не для платежей",
+      "status": "active",
+      "source_updated_at": "2027-06-10T09:00:00",
+      "entity": "SYNTHETIC-SUPPLIER-39",
+      "cases": [
+        "future_date"
+      ],
+      "source_code": "demo-20261011-procurement"
+    },
+    {
+      "source_id": "DEMO-2-022",
+      "name": "ООО «Камертон конвейеры»",
+      "inn": "9901000404",
+      "kpp": "990101001",
+      "ogrn": "1269901000401",
+      "address": "Демо-город 40, улица Камертон, дом 47",
+      "phone": "+70001000040",
+      "email": "supplier-40@example.invalid",
+      "bank_details": "СИНТЕТИЧЕСКИЕ РЕКВИЗИТЫ 40; не для платежей",
+      "status": "active",
+      "source_updated_at": "2026-10-01T09:00:00",
+      "entity": "SYNTHETIC-SUPPLIER-40",
+      "cases": [
+        "complete_current_unique"
+      ],
+      "source_code": "demo-20261011-procurement"
+    },
+    {
+      "source_id": "DEMO-2-023",
+      "name": "ООО «Каскад пластмассы»",
+      "inn": "9901000411",
+      "kpp": "990101001",
+      "ogrn": "1269901000412",
+      "address": "Демо-город 41, улица Каскад, дом 48",
+      "phone": "+70001000041",
+      "email": "supplier-41@example.invalid",
+      "bank_details": "СИНТЕТИЧЕСКИЕ РЕКВИЗИТЫ 41; не для платежей",
+      "status": "active",
+      "source_updated_at": "2026-10-01T09:00:00",
+      "entity": "SYNTHETIC-SUPPLIER-41",
+      "cases": [
+        "complete_current_unique"
+      ],
+      "source_code": "demo-20261011-procurement"
+    },
+    {
+      "source_id": "DEMO-2-024",
+      "name": "ООО «Баланс логистика»",
+      "inn": "9901000429",
+      "kpp": "990101001",
+      "ogrn": "1269901000423",
+      "address": "Демо-город 42, улица Баланс, дом 49",
+      "phone": "+70001000042",
+      "email": "supplier-42@example.invalid",
+      "bank_details": "СИНТЕТИЧЕСКИЕ РЕКВИЗИТЫ 42; не для платежей",
+      "status": "active",
+      "source_updated_at": "2026-10-01T09:00:00",
+      "entity": "SYNTHETIC-SUPPLIER-42",
+      "cases": [
+        "complete_current_unique"
+      ],
+      "source_code": "demo-20261011-procurement"
+    },
+    {
+      "source_id": "DEMO-2-025",
+      "name": "ООО «Форум термоэлементы»",
+      "inn": "9901000436",
+      "kpp": "990101001",
+      "ogrn": "1269901000434",
+      "address": "Демо-город 43, улица Форум, дом 50",
+      "phone": "+70001000043",
+      "email": "supplier-43@example.invalid",
+      "bank_details": "СИНТЕТИЧЕСКИЕ РЕКВИЗИТЫ 43; не для платежей",
+      "status": "active",
+      "source_updated_at": "2026-10-01T09:00:00",
+      "entity": "SYNTHETIC-SUPPLIER-43",
+      "cases": [
+        "complete_current_unique"
+      ],
+      "source_code": "demo-20261011-procurement"
+    },
+    {
+      "source_id": "DEMO-2-026",
+      "name": "ООО «Сигма реактивы»",
+      "inn": "9901000443",
+      "kpp": "990101001",
+      "ogrn": "1269901000445",
+      "address": "Демо-город 44, улица Сигма, дом 51",
+      "phone": "+70001000044",
+      "email": "supplier-44@example.invalid",
+      "bank_details": "СИНТЕТИЧЕСКИЕ РЕКВИЗИТЫ 44; не для платежей",
+      "status": "active",
+      "source_updated_at": "2026-10-01T09:00:00",
+      "entity": "SYNTHETIC-SUPPLIER-44",
+      "cases": [
+        "complete_current_unique"
+      ],
+      "source_code": "demo-20261011-procurement"
+    },
+    {
+      "source_id": "DEMO-2-027",
+      "name": "ООО «Утёс механизмы»",
+      "inn": "9901000450",
+      "kpp": "990101001",
+      "ogrn": "1269901000456",
+      "address": "Демо-город 45, улица Утёс, дом 52",
+      "phone": "+70001000045",
+      "email": "supplier-45@example.invalid",
+      "bank_details": "СИНТЕТИЧЕСКИЕ РЕКВИЗИТЫ 45; не для платежей",
+      "status": "active",
+      "source_updated_at": "2026-10-01T09:00:00",
+      "entity": "SYNTHETIC-SUPPLIER-45",
+      "cases": [
+        "complete_current_unique"
+      ],
+      "source_code": "demo-20261011-procurement"
+    },
+    {
+      "source_id": "DEMO-2-028",
+      "name": "ООО «Лазурь сварка»",
+      "inn": "9901000468",
+      "kpp": "990101001",
+      "ogrn": "1269901000467",
+      "address": "Демо-город 46, улица Лазурь, дом 53",
+      "phone": "+70001000046",
+      "email": "supplier-46@example.invalid",
+      "bank_details": "СИНТЕТИЧЕСКИЕ РЕКВИЗИТЫ 46; не для платежей",
+      "status": "active",
+      "source_updated_at": "2026-10-01T09:00:00",
+      "entity": "SYNTHETIC-SUPPLIER-46",
+      "cases": [
+        "complete_current_unique"
+      ],
+      "source_code": "demo-20261011-procurement"
+    },
+    {
+      "source_id": "DEMO-2-029",
+      "name": "ООО «Оазис электрика»",
+      "inn": "9901000475",
+      "kpp": "990101001",
+      "ogrn": "1269901000478",
+      "address": "Демо-город 47, улица Оазис, дом 54",
+      "phone": "+70001000047",
+      "email": "supplier-47@example.invalid",
+      "bank_details": "СИНТЕТИЧЕСКИЕ РЕКВИЗИТЫ 47; не для платежей",
+      "status": "active",
+      "source_updated_at": "2026-10-01T09:00:00",
+      "entity": "SYNTHETIC-SUPPLIER-47",
+      "cases": [
+        "complete_current_unique"
+      ],
+      "source_code": "demo-20261011-procurement"
+    },
+    {
+      "source_id": "DEMO-2-030",
+      "name": "ООО «Рассвет роботы»",
+      "inn": "9901000482",
+      "kpp": "990101001",
+      "ogrn": "1269901000489",
+      "address": "Демо-город 48, улица Рассвет, дом 55",
+      "phone": "+70001000048",
+      "email": "supplier-30@example.invalid",
+      "bank_details": "СИНТЕТИЧЕСКИЕ РЕКВИЗИТЫ 48; не для платежей",
+      "status": "active",
+      "source_updated_at": "2026-10-01T09:00:00",
+      "entity": "SYNTHETIC-SUPPLIER-48",
+      "cases": [
+        "different_entity_shared_email"
+      ],
+      "source_code": "demo-20261011-procurement"
+    },
+    {
+      "source_id": "DEMO-3-001",
+      "name": "ООО «Кварцевый горизонт»",
+      "inn": "9901000010",
+      "kpp": "990101001",
+      "ogrn": "1269901000016",
+      "address": "Демо-город 1, улица Кварцевый, дом 8",
+      "phone": "+70001000001",
+      "email": "supplier-1@example.invalid",
+      "bank_details": "СИНТЕТИЧЕСКИЕ РЕКВИЗИТЫ 1; не для платежей",
+      "status": "active",
+      "source_updated_at": "2026-10-01T09:00:00",
+      "entity": "SYNTHETIC-SUPPLIER-1",
+      "cases": [
+        "exact_duplicate_across_three_sources"
+      ],
+      "source_code": "demo-20261011-accounting"
+    },
+    {
+      "source_id": "DEMO-3-002",
+      "name": "ООО «Латунная спираль»",
+      "inn": "9901000027",
+      "kpp": "990101001",
+      "ogrn": "1269901000027",
+      "address": "Демо-город 2, улица Латунная, дом 9",
+      "phone": "+70001000002",
+      "email": "supplier-2@example.invalid",
+      "bank_details": "СИНТЕТИЧЕСКИЕ РЕКВИЗИТЫ 2; не для платежей",
+      "status": "active",
+      "source_updated_at": "2026-10-01T09:00:00",
+      "entity": "SYNTHETIC-SUPPLIER-2",
+      "cases": [
+        "exact_duplicate_across_three_sources"
+      ],
+      "source_code": "demo-20261011-accounting"
+    },
+    {
+      "source_id": "DEMO-3-003",
+      "name": "ООО «Роторный контур»",
+      "inn": "9901000034",
+      "kpp": "990101001",
+      "ogrn": "1269901000038",
+      "address": "Демо-город 3, улица Роторный, дом 10",
+      "phone": "+70001000003",
+      "email": "supplier-3@example.invalid",
+      "bank_details": "СИНТЕТИЧЕСКИЕ РЕКВИЗИТЫ 3; не для платежей",
+      "status": "active",
+      "source_updated_at": "2026-10-01T09:00:00",
+      "entity": "SYNTHETIC-SUPPLIER-3",
+      "cases": [
+        "exact_duplicate_across_three_sources"
+      ],
+      "source_code": "demo-20261011-accounting"
+    },
+    {
+      "source_id": "DEMO-3-004",
+      "name": "ООО «Керамическая радуга»",
+      "inn": "9901000041",
+      "kpp": "990101001",
+      "ogrn": "1269901000049",
+      "address": "Демо-город 4, улица Керамическая, дом 11",
+      "phone": "+70001000004",
+      "email": "supplier-4@example.invalid",
+      "bank_details": "СИНТЕТИЧЕСКИЕ РЕКВИЗИТЫ 4; не для платежей",
+      "status": "active",
+      "source_updated_at": "2026-10-01T09:00:00",
+      "entity": "SYNTHETIC-SUPPLIER-4",
+      "cases": [
+        "exact_duplicate_across_three_sources"
+      ],
+      "source_code": "demo-20261011-accounting"
+    },
+    {
+      "source_id": "DEMO-3-005",
+      "name": "ООО «Полярный кабель»",
+      "inn": "9901000059",
+      "kpp": "990101001",
+      "ogrn": "1269901000050",
+      "address": "Демо-город 5, площадка 3, строение 25",
+      "phone": "+70001000005",
+      "email": "supplier-5@example.invalid",
+      "bank_details": "СИНТЕТИЧЕСКИЕ РЕКВИЗИТЫ 5; не для платежей",
+      "status": "active",
+      "source_updated_at": "2026-10-01T09:00:00",
+      "entity": "SYNTHETIC-SUPPLIER-5",
+      "cases": [
+        "same_inn_conflicting_address"
+      ],
+      "source_code": "demo-20261011-accounting"
+    },
+    {
+      "source_id": "DEMO-3-006",
+      "name": "ООО «Гранитный импульс»",
+      "inn": "9901000066",
+      "kpp": "990101001",
+      "ogrn": "1269901000060",
+      "address": "Демо-город 6, площадка 3, строение 26",
+      "phone": "+70001000006",
+      "email": "supplier-6@example.invalid",
+      "bank_details": "СИНТЕТИЧЕСКИЕ РЕКВИЗИТЫ 6; не для платежей",
+      "status": "active",
+      "source_updated_at": "2026-10-01T09:00:00",
+      "entity": "SYNTHETIC-SUPPLIER-6",
+      "cases": [
+        "same_inn_conflicting_address"
+      ],
+      "source_code": "demo-20261011-accounting"
+    },
+    {
+      "source_id": "DEMO-3-007",
+      "name": "ООО «Медная орбита»",
+      "inn": "9901000073",
+      "kpp": "990101001",
+      "ogrn": "1269901000071",
+      "address": "Демо-город 7, площадка 3, строение 27",
+      "phone": "+70001000007",
+      "email": "supplier-7@example.invalid",
+      "bank_details": "СИНТЕТИЧЕСКИЕ РЕКВИЗИТЫ 7; не для платежей",
+      "status": "active",
+      "source_updated_at": "2026-10-01T09:00:00",
+      "entity": "SYNTHETIC-SUPPLIER-7",
+      "cases": [
+        "same_inn_conflicting_address"
+      ],
+      "source_code": "demo-20261011-accounting"
+    },
+    {
+      "source_id": "DEMO-3-008",
+      "name": "ООО «Алмазная ступень»",
+      "inn": "9901000080",
+      "kpp": "990101001",
+      "ogrn": "1269901000082",
+      "address": "Демо-город 8, площадка 3, строение 28",
+      "phone": "+70001000008",
+      "email": "supplier-8@example.invalid",
+      "bank_details": "СИНТЕТИЧЕСКИЕ РЕКВИЗИТЫ 8; не для платежей",
+      "status": "active",
+      "source_updated_at": "2026-10-01T09:00:00",
+      "entity": "SYNTHETIC-SUPPLIER-8",
+      "cases": [
+        "same_inn_conflicting_address"
+      ],
+      "source_code": "demo-20261011-accounting"
+    },
+    {
+      "source_id": "DEMO-3-009",
+      "name": "ООО «Сапфировый мост»",
+      "inn": "9901000098",
+      "kpp": "990101001",
+      "ogrn": "1269901000093",
+      "address": "Демо-город 9, улица Сапфировый, дом 16",
+      "phone": "+70001000009",
+      "email": "supplier-9@example.invalid",
+      "bank_details": "СИНТЕТИЧЕСКИЕ РЕКВИЗИТЫ 9; не для платежей",
+      "status": "active",
+      "source_updated_at": "2026-10-01T09:00:00",
+      "entity": "SYNTHETIC-SUPPLIER-9",
+      "cases": [
+        "normalization_of_name_phone_email"
+      ],
+      "source_code": "demo-20261011-accounting"
+    },
+    {
+      "source_id": "DEMO-3-010",
+      "name": "ООО «Термальный вектор»",
+      "inn": "9901000108",
+      "kpp": "990101001",
+      "ogrn": "1269901000104",
+      "address": "Демо-город 10, улица Термальный, дом 17",
+      "phone": "+70001000010",
+      "email": "supplier-10@example.invalid",
+      "bank_details": "СИНТЕТИЧЕСКИЕ РЕКВИЗИТЫ 10; не для платежей",
+      "status": "active",
+      "source_updated_at": "2026-10-01T09:00:00",
+      "entity": "SYNTHETIC-SUPPLIER-10",
+      "cases": [
+        "fuzzy_match_same_phone_name_variant"
+      ],
+      "source_code": "demo-20261011-accounting"
+    },
+    {
+      "source_id": "DEMO-3-011",
+      "name": "ООО «Вольфрамовый берег»",
+      "inn": "9901000115",
+      "kpp": "990101001",
+      "ogrn": "1269901000115",
+      "address": "Демо-город 11, улица Вольфрамовый, дом 18",
+      "phone": "+70001000011",
+      "email": "supplier-11@example.invalid",
+      "bank_details": "СИНТЕТИЧЕСКИЕ РЕКВИЗИТЫ 11; не для платежей",
+      "status": "active",
+      "source_updated_at": "2027-03-15T09:00:00",
+      "entity": "SYNTHETIC-SUPPLIER-11",
+      "cases": [
+        "same_entity_different_dates"
+      ],
+      "source_code": "demo-20261011-accounting"
+    },
+    {
+      "source_id": "DEMO-3-012",
+      "name": "ООО «Нефритовая опора»",
+      "inn": "9901000122",
+      "kpp": "990101001",
+      "ogrn": "12345",
+      "address": "Демо-город 12, улица Нефритовая, дом 19",
+      "phone": "+70001000012",
+      "email": "supplier-12@example.invalid",
+      "bank_details": "СИНТЕТИЧЕСКИЕ РЕКВИЗИТЫ 12; не для платежей",
+      "status": "active",
+      "source_updated_at": "2026-10-01T09:00:00",
+      "entity": "SYNTHETIC-SUPPLIER-12",
+      "cases": [
+        "invalid_ogrn"
+      ],
+      "source_code": "demo-20261011-accounting"
+    },
+    {
+      "source_id": "DEMO-3-013",
+      "name": "ООО «Зубр пружины»",
+      "inn": "9901000490",
+      "kpp": "990101001",
+      "ogrn": "1269901000490",
+      "address": "Демо-город 49, улица Зубр, дом 56",
+      "phone": "+70001000049",
+      "email": "broken-email",
+      "bank_details": "СИНТЕТИЧЕСКИЕ РЕКВИЗИТЫ 49; не для платежей",
+      "status": "active",
+      "source_updated_at": "2023-06-10T09:00:00",
+      "entity": "SYNTHETIC-SUPPLIER-49",
+      "cases": [
+        "stale_date",
+        "invalid_email"
+      ],
+      "source_code": "demo-20261011-accounting"
+    },
+    {
+      "source_id": "DEMO-3-014",
+      "name": "ООО «Компас диски»",
+      "inn": "9901000501",
+      "kpp": "990101001",
+      "ogrn": "1269901000500",
+      "address": "Демо-город 50, улица Компас, дом 57",
+      "phone": "+70001000050",
+      "email": "supplier-50@example.invalid",
+      "bank_details": "СИНТЕТИЧЕСКИЕ РЕКВИЗИТЫ 50; не для платежей",
+      "status": "active",
+      "source_updated_at": "2023-06-10T09:00:00",
+      "entity": "SYNTHETIC-SUPPLIER-50",
+      "cases": [
+        "stale_date",
+        "invalid_inn_checksum"
+      ],
+      "source_code": "demo-20261011-accounting"
+    },
+    {
+      "source_id": "DEMO-3-015",
+      "name": "ООО «Надёжность текстиль»",
+      "inn": "9901000517",
+      "kpp": "990101001",
+      "ogrn": "1269901000511",
+      "address": "Демо-город 51, улица Надёжность, дом 58",
+      "phone": "123",
+      "email": "supplier-51@example.invalid",
+      "bank_details": "СИНТЕТИЧЕСКИЕ РЕКВИЗИТЫ 51; не для платежей",
+      "status": "active",
+      "source_updated_at": "2023-06-10T09:00:00",
+      "entity": "SYNTHETIC-SUPPLIER-51",
+      "cases": [
+        "stale_date",
+        "invalid_phone"
+      ],
+      "source_code": "demo-20261011-accounting"
+    },
+    {
+      "source_id": "DEMO-3-016",
+      "name": "",
+      "inn": "9901000524",
+      "kpp": "990101001",
+      "ogrn": "1269901000522",
+      "address": "Демо-город 52, улица Вереск, дом 59",
+      "phone": "+70001000052",
+      "email": "supplier-52@example.invalid",
+      "bank_details": "СИНТЕТИЧЕСКИЕ РЕКВИЗИТЫ 52; не для платежей",
+      "status": "active",
+      "source_updated_at": "2023-06-10T09:00:00",
+      "entity": "SYNTHETIC-SUPPLIER-52",
+      "cases": [
+        "stale_date",
+        "required_name_missing"
+      ],
+      "source_code": "demo-20261011-accounting"
+    },
+    {
+      "source_id": "DEMO-3-017",
+      "name": "ООО «Айсберг компрессоры»",
+      "inn": "9901000531",
+      "kpp": "BAD-KPP",
+      "ogrn": "1269901000533",
+      "address": "Демо-город 53, улица Айсберг, дом 60",
+      "phone": "+70001000053",
+      "email": "supplier-53@example.invalid",
+      "bank_details": "СИНТЕТИЧЕСКИЕ РЕКВИЗИТЫ 53; не для платежей",
+      "status": "active",
+      "source_updated_at": "",
+      "entity": "SYNTHETIC-SUPPLIER-53",
+      "cases": [
+        "unknown_date",
+        "invalid_kpp"
+      ],
+      "source_code": "demo-20261011-accounting"
+    },
+    {
+      "source_id": "DEMO-3-018",
+      "name": "ООО «Бастион цилиндры»",
+      "inn": "9901000549",
+      "kpp": "990101001",
+      "ogrn": "1269901000544",
+      "address": "",
+      "phone": "+70001000054",
+      "email": "supplier-54@example.invalid",
+      "bank_details": "СИНТЕТИЧЕСКИЕ РЕКВИЗИТЫ 54; не для платежей",
+      "status": "active",
+      "source_updated_at": "",
+      "entity": "SYNTHETIC-SUPPLIER-54",
+      "cases": [
+        "unknown_date",
+        "address_missing"
+      ],
+      "source_code": "demo-20261011-accounting"
+    },
+    {
+      "source_id": "DEMO-3-019",
+      "name": "ООО «Альтаир вентиляция»",
+      "inn": "9901000556",
+      "kpp": "990101001",
+      "ogrn": "1269901000555",
+      "address": "Демо-город 55, улица Альтаир, дом 62",
+      "phone": "+70001000055",
+      "email": "",
+      "bank_details": "СИНТЕТИЧЕСКИЕ РЕКВИЗИТЫ 55; не для платежей",
+      "status": "active",
+      "source_updated_at": "",
+      "entity": "SYNTHETIC-SUPPLIER-55",
+      "cases": [
+        "unknown_date",
+        "email_missing"
+      ],
+      "source_code": "demo-20261011-accounting"
+    },
+    {
+      "source_id": "DEMO-3-020",
+      "name": "ООО «Рубин панели»",
+      "inn": "9901000563",
+      "kpp": "990101001",
+      "ogrn": "1269901000566",
+      "address": "Демо-город 56, улица Рубин, дом 63",
+      "phone": "+70001000056",
+      "email": "supplier-56@example.invalid",
+      "bank_details": "СИНТЕТИЧЕСКИЕ РЕКВИЗИТЫ 56; не для платежей",
+      "status": "active",
+      "source_updated_at": "2027-06-10T09:00:00",
+      "entity": "SYNTHETIC-SUPPLIER-56",
+      "cases": [
+        "future_date"
+      ],
+      "source_code": "demo-20261011-accounting"
+    },
+    {
+      "source_id": "DEMO-3-021",
+      "name": "ООО «Фрегат поддоны»",
+      "inn": "9901000570",
+      "kpp": "990101001",
+      "ogrn": "1269901000577",
+      "address": "Демо-город 57, улица Фрегат, дом 64",
+      "phone": "+70001000057",
+      "email": "supplier-57@example.invalid",
+      "bank_details": "СИНТЕТИЧЕСКИЕ РЕКВИЗИТЫ 57; не для платежей",
+      "status": "active",
+      "source_updated_at": "2027-06-10T09:00:00",
+      "entity": "SYNTHETIC-SUPPLIER-57",
+      "cases": [
+        "future_date"
+      ],
+      "source_code": "demo-20261011-accounting"
+    },
+    {
+      "source_id": "DEMO-3-022",
+      "name": "ООО «Сокол приводы»",
+      "inn": "9901000588",
+      "kpp": "990101001",
+      "ogrn": "1269901000588",
+      "address": "Демо-город 58, улица Сокол, дом 65",
+      "phone": "+70001000058",
+      "email": "supplier-58@example.invalid",
+      "bank_details": "СИНТЕТИЧЕСКИЕ РЕКВИЗИТЫ 58; не для платежей",
+      "status": "active",
+      "source_updated_at": "2026-10-01T09:00:00",
+      "entity": "SYNTHETIC-SUPPLIER-58",
+      "cases": [
+        "complete_current_unique"
+      ],
+      "source_code": "demo-20261011-accounting"
+    },
+    {
+      "source_id": "DEMO-3-023",
+      "name": "ООО «Линза очистители»",
+      "inn": "9901000595",
+      "kpp": "990101001",
+      "ogrn": "1269901000599",
+      "address": "Демо-город 59, улица Линза, дом 66",
+      "phone": "+70001000059",
+      "email": "supplier-59@example.invalid",
+      "bank_details": "СИНТЕТИЧЕСКИЕ РЕКВИЗИТЫ 59; не для платежей",
+      "status": "active",
+      "source_updated_at": "2026-10-01T09:00:00",
+      "entity": "SYNTHETIC-SUPPLIER-59",
+      "cases": [
+        "complete_current_unique"
+      ],
+      "source_code": "demo-20261011-accounting"
+    },
+    {
+      "source_id": "DEMO-3-024",
+      "name": "ООО «Феникс шпиндели»",
+      "inn": "9901000605",
+      "kpp": "990101001",
+      "ogrn": "1269901000600",
+      "address": "Демо-город 60, улица Феникс, дом 67",
+      "phone": "+70001000060",
+      "email": "supplier-60@example.invalid",
+      "bank_details": "СИНТЕТИЧЕСКИЕ РЕКВИЗИТЫ 60; не для платежей",
+      "status": "active",
+      "source_updated_at": "2026-10-01T09:00:00",
+      "entity": "SYNTHETIC-SUPPLIER-60",
+      "cases": [
+        "complete_current_unique"
+      ],
+      "source_code": "demo-20261011-accounting"
+    },
+    {
+      "source_id": "DEMO-3-025",
+      "name": "ООО «Меридиан электроника»",
+      "inn": "9901000612",
+      "kpp": "990101001",
+      "ogrn": "1269901000610",
+      "address": "Демо-город 61, улица Меридиан, дом 68",
+      "phone": "+70001000061",
+      "email": "supplier-61@example.invalid",
+      "bank_details": "СИНТЕТИЧЕСКИЕ РЕКВИЗИТЫ 61; не для платежей",
+      "status": "active",
+      "source_updated_at": "2026-10-01T09:00:00",
+      "entity": "SYNTHETIC-SUPPLIER-61",
+      "cases": [
+        "complete_current_unique"
+      ],
+      "source_code": "demo-20261011-accounting"
+    },
+    {
+      "source_id": "DEMO-3-026",
+      "name": "ООО «Кристалл оптика»",
+      "inn": "9901000620",
+      "kpp": "990101001",
+      "ogrn": "1269901000621",
+      "address": "Демо-город 62, улица Кристалл, дом 69",
+      "phone": "+70001000062",
+      "email": "supplier-62@example.invalid",
+      "bank_details": "СИНТЕТИЧЕСКИЕ РЕКВИЗИТЫ 62; не для платежей",
+      "status": "active",
+      "source_updated_at": "2026-10-01T09:00:00",
+      "entity": "SYNTHETIC-SUPPLIER-62",
+      "cases": [
+        "complete_current_unique"
+      ],
+      "source_code": "demo-20261011-accounting"
+    },
+    {
+      "source_id": "DEMO-3-027",
+      "name": "ООО «Зарница химия»",
+      "inn": "9901000637",
+      "kpp": "990101001",
+      "ogrn": "1269901000632",
+      "address": "Демо-город 63, улица Зарница, дом 70",
+      "phone": "+70001000063",
+      "email": "supplier-63@example.invalid",
+      "bank_details": "СИНТЕТИЧЕСКИЕ РЕКВИЗИТЫ 63; не для платежей",
+      "status": "active",
+      "source_updated_at": "2026-10-01T09:00:00",
+      "entity": "SYNTHETIC-SUPPLIER-63",
+      "cases": [
+        "complete_current_unique"
+      ],
+      "source_code": "demo-20261011-accounting"
+    },
+    {
+      "source_id": "DEMO-3-028",
+      "name": "ООО «Спектр манометры»",
+      "inn": "9901000644",
+      "kpp": "990101001",
+      "ogrn": "1269901000643",
+      "address": "Демо-город 64, улица Спектр, дом 71",
+      "phone": "+70001000064",
+      "email": "supplier-64@example.invalid",
+      "bank_details": "СИНТЕТИЧЕСКИЕ РЕКВИЗИТЫ 64; не для платежей",
+      "status": "active",
+      "source_updated_at": "2026-10-01T09:00:00",
+      "entity": "SYNTHETIC-SUPPLIER-64",
+      "cases": [
+        "complete_current_unique"
+      ],
+      "source_code": "demo-20261011-accounting"
+    },
+    {
+      "source_id": "DEMO-3-029",
+      "name": "ООО «Точка монтаж»",
+      "inn": "9901000651",
+      "kpp": "990101001",
+      "ogrn": "1269901000654",
+      "address": "Демо-город 65, улица Точка, дом 72",
+      "phone": "+70001000065",
+      "email": "supplier-65@example.invalid",
+      "bank_details": "СИНТЕТИЧЕСКИЕ РЕКВИЗИТЫ 65; не для платежей",
+      "status": "active",
+      "source_updated_at": "2026-10-01T09:00:00",
+      "entity": "SYNTHETIC-SUPPLIER-65",
+      "cases": [
+        "complete_current_unique"
+      ],
+      "source_code": "demo-20261011-accounting"
+    },
+    {
+      "source_id": "DEMO-3-030",
+      "name": "ООО «Импульс тара»",
+      "inn": "9901000669",
+      "kpp": "990101001",
+      "ogrn": "1269901000665",
+      "address": "Демо-город 66, улица Импульс, дом 73",
+      "phone": "+70001000066",
+      "email": "supplier-66@example.invalid",
+      "bank_details": "СИНТЕТИЧЕСКИЕ РЕКВИЗИТЫ 66; не для платежей",
+      "status": "active",
+      "source_updated_at": "2026-10-01T09:00:00",
+      "entity": "SYNTHETIC-SUPPLIER-66",
+      "cases": [
+        "complete_current_unique"
+      ],
+      "source_code": "demo-20261011-accounting"
+    }
+  ]
+}

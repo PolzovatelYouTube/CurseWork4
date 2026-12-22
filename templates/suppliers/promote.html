@@ -1,0 +1,11 @@
+{% extends 'base.html' %}{% block title %}Проверка исходной записи{% endblock %}{% block content %}
+<h1>Создать эталон из исходной записи</h1>
+<section class="panel">
+<p>Источник: {{ record.source.name }}. Запись {{ record.pk }} · {{ record.source_record_id }}.</p>
+<p>Название: {{ record.name }}. ИНН: {{ record.inn|default:'Не заполнен' }}. ОГРН: {{ record.ogrn|default:'Не заполнен' }}.</p>
+<p>Адрес: {{ record.address|default:'Не заполнен' }}. Телефон: {{ record.phone|default:'Не заполнен' }}. Email: {{ record.email|default:'Не заполнен' }}.</p>
+<p>Исходные значения сохраняются. При некорректном реквизите создание эталона будет отклонено с объяснением. Нерешённые кандидаты нужно сначала согласовать.</p>
+<p>Формальные проверки не подтверждают существование организации или принадлежность контактов в государственном реестре.</p>
+<form method="post">{% csrf_token %}{{ form.as_p }}<button class="button">Проверить и создать эталон</button></form>
+<a href="{% url 'batch_detail' record.batch_id %}">Вернуться к исходному набору</a>
+</section>{% endblock %}

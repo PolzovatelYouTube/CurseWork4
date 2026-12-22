@@ -58,3 +58,5 @@ docs/fixtures/*
 !docs/fixtures/synthetic-demo-2026-10-11
 !docs/fixtures/experiment-suppliers.csv
 !docs/fixtures/lifecycle-control.csv
+
+tmp/
