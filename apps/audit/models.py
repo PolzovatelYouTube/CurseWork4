@@ -1,6 +1,7 @@
 from django.conf import settings
 from django.core.exceptions import PermissionDenied
 from django.db import models
+from django.utils import timezone
 
 
 class AuditQuerySet(models.QuerySet):
@@ -19,7 +20,8 @@ class AuditQuerySet(models.QuerySet):
 
 class AuditEvent(models.Model):
     objects = AuditQuerySet.as_manager()
-    created_at = models.DateTimeField(auto_now_add=True, db_index=True)
+    created_at = models.DateTimeField(default=timezone.now, db_index=True)
+    hash_version = models.PositiveSmallIntegerField(default=2, editable=False)
     actor = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.PROTECT)
     action = models.CharField(max_length=64, db_index=True)
     entity_type = models.CharField(max_length=128)

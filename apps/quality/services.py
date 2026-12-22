@@ -1,6 +1,8 @@
 from collections import Counter, defaultdict
 from datetime import datetime, timedelta
+import hashlib
 import json
+from types import SimpleNamespace
 import zlib
 from django.conf import settings
 from django.contrib.auth import get_user_model
@@ -177,17 +179,24 @@ def inventory(batches, now, config):
 
 
 def record_metrics(records, now, config):
-    from apps.sources.services import validate
+    from apps.sources.services import validate, projected_row
     counts = Counter()
     fingerprints = Counter()
     inn_groups = defaultdict(list)
     ids = []
     for record in records:
         ids.append(record.pk)
-        values = normalize_record({k: getattr(record, k) for k in ("name", "inn", "kpp", "ogrn", "address", "phone", "email", "status")})
+        original = {k: getattr(record, k) for k in ("name", "inn", "kpp", "ogrn", "address", "phone", "email", "status")}
+        # An overlong input is kept outside bounded display columns. Re-check
+        # that original input instead of treating its empty projection as fixed.
+        _, length_errors = projected_row(record.raw_payload)
+        for _, field, _ in length_errors:
+            if field in original:
+                original[field] = record.raw_payload[field]
+        values = normalize_record(original)
         values["bank_details"] = json.dumps(record.bank_details, ensure_ascii=False, sort_keys=True) if record.bank_details else ""
         counts["incomplete"] += not values["name"] or not values["inn"]
-        counts["invalid"] += bool(validate(values))
+        counts["invalid"] += bool(validate(values) or length_errors)
         date = record.source_updated_at
         current = bool(date and now - timedelta(days=config.stale_days) <= date <= now)
         counts["current"] += current
@@ -209,6 +218,98 @@ def record_metrics(records, now, config):
         if any(len({row[field] for row in group if row[field]}) > 1 for field in fields))
     return ids, {key: counts[key] for key in ("duplicate", "current", "stale", "unknown_date", "future_date",
         "incomplete", "invalid", "conflict", "anomaly", "unknown_fingerprint", "zero_identifier_anomaly")}
+
+
+def calculate_reference_view(records, *, total_bytes, configuration=None, now=None):
+    """Compare representations of one explicit source-record domain.
+
+    The raw index still describes the unchanged source rows. The reference
+    index is defined only when every row is linked to an active golden and no
+    such golden also represents a source row outside the supplied domain.
+    Source files and budget stay fixed; the two denominators intentionally
+    count source representations and golden cards, respectively.
+
+    Freshness is conservative: the oldest of all linked source dates, provided
+    that every date is known and not in the future. Otherwise it is unknown.
+    Source-date anomalies remain in separate provenance counters, never hidden
+    behind GoldenSupplier.updated_at or silently treated as current.
+    """
+    from django.core.exceptions import ValidationError
+    config = configuration or get_configuration()
+    config.full_clean()
+    moment = now or timezone.now()
+    if type(total_bytes) is not int or total_bytes < 0:
+        raise ValidationError("Объём витрины должен быть неотрицательным целым числом байт.")
+    rows = list(records.select_related("golden_record") if hasattr(records, "select_related") else records)
+    ids = [row.pk for row in rows]
+    if len(set(ids)) != len(ids) or None in ids:
+        raise ValidationError("Область витрины должна содержать уникальные сохранённые исходные записи.")
+    _, raw_counts = record_metrics(rows, moment, config)
+    raw_scores, raw_contributions, raw_index = index_components(len(rows), total_bytes, raw_counts, config)
+    groups = defaultdict(list)
+    for row in rows:
+        golden = row.golden_record
+        if golden is not None and golden.merged_into_id is None:
+            groups[str(golden.pk)].append(row)
+    external = Counter(str(value) for value in SourceRecord.objects.filter(
+        golden_record_id__in=groups).exclude(pk__in=ids).values_list("golden_record_id", flat=True))
+    cards = []
+    date_provenance = []
+    linked_dates = Counter()
+    for golden_id, members in sorted(groups.items()):
+        golden = members[0].golden_record
+        dates = [row.source_updated_at for row in members]
+        unknown = sum(date is None for date in dates)
+        future = sum(bool(date and date > moment) for date in dates)
+        linked_dates["unknown_source_dates"] += unknown
+        linked_dates["future_source_dates"] += future
+        effective_date = min(dates) if dates and not unknown and not future else None
+        values = {key: getattr(golden, key) for key in (
+            "name", "inn", "kpp", "ogrn", "address", "phone", "email", "status")}
+        fingerprint = hashlib.sha256(json.dumps(normalize_record(values), ensure_ascii=False, sort_keys=True).encode()).hexdigest()
+        cards.append(SimpleNamespace(pk=golden_id, **values, bank_details=golden.bank_details,
+            source_updated_at=effective_date, fingerprint=fingerprint, raw_payload={}))
+        date_provenance.append({"golden_id": golden_id,
+            "source_record_ids": sorted(row.pk for row in members),
+            "source_updated_at": [{"record_id": row.pk,
+                "date": row.source_updated_at.isoformat() if row.source_updated_at else None} for row in members],
+            "effective_date": effective_date.isoformat() if effective_date else None,
+            "unknown_source_dates": unknown, "future_source_dates": future,
+            "external_source_rows": external[golden_id]})
+    _, reference_counts = record_metrics(cards, moment, config)
+    reference_scores, reference_contributions, diagnostic_index = index_components(
+        len(cards), total_bytes, reference_counts, config)
+    linked = sum(map(len, groups.values()))
+    complete = bool(rows) and linked == len(rows) and not external
+    return {
+        "methodology_version": "files-reference-v1", "measured_at": moment.isoformat(),
+        "configuration_values": configuration_values(config), "domain_record_ids": sorted(ids),
+        "file_bytes_fixed": total_bytes,
+        "coverage": {"source_rows": len(rows), "linked_rows": linked,
+            "unlinked_rows": len(rows)-linked, "source_row_ratio": ratio(linked, len(rows)),
+            "goldens_with_external_sources": len(external),
+            "external_source_rows": sum(external.values()), "complete_closed_domain": complete},
+        "consolidation": {"active_goldens": len(cards), "linked_rows": linked,
+            "extra_representations": linked-len(cards),
+            "extra_representation_ratio": ratio(linked-len(cards), linked)},
+        "raw": {"records": len(rows), "counts": raw_counts, "scores": raw_scores,
+            "contributions": raw_contributions, "index": raw_index},
+        "reference": {"records": len(cards), "counts": reference_counts,
+            "scores": reference_scores, "contributions": reference_contributions,
+            "index": diagnostic_index if complete else None,
+            "index_unavailable_reason": None if complete else "incomplete_or_open_domain"},
+        "date_provenance": date_provenance,
+        "source_date_diagnostics": {"unknown_source_dates": linked_dates["unknown_source_dates"],
+            "future_source_dates": linked_dates["future_source_dates"],
+            "unknown_effective_dates": reference_counts["unknown_date"]},
+        "freshness_policy": "oldest_linked_source_date_only_if_all_known_and_not_future; otherwise_unknown",
+        "delta_reference_minus_raw_points": diagnostic_index-raw_index if complete and raw_index is not None else None,
+        "limitations": [
+            "Iraw и Iэтал оценивают разные представления одного явно заданного домена; знаменатели показаны отдельно.",
+            "Неполное покрытие либо связи за границу домена исключают выдачу Iэтал; компоненты остаются диагностическими.",
+            "Дата эталона не берётся из даты слияния. Будущие и неизвестные даты источников раскрыты отдельно; L эталона относится к его значениям, A не увеличивается при неизвестной производной дате.",
+            "Расхождение реквизитов филиалов не доказывает ошибку; исчезновение K после выбора карточки характеризует согласованность представления, а не достоверность адреса или банка.",
+            "Исходные строки и файлы сохраняются; Nсв−G не является числом удалённых записей или освобождённых байтов."]}
 
 
 def calculate_snapshot(records=None, batches=None, candidates=None, persist=True, owner=None, configuration=None):
@@ -244,6 +345,8 @@ def calculate_snapshot(records=None, batches=None, candidates=None, persist=True
             "Неизвестные даты не подменяются временем импорта.", "Стоимость и энергия — оценки на 30 суток. Удалённые файловые байты и изменение свободного места диска показываются отдельно в протоколе очистки.",
             "Файлы без доступного локального замера остаются в инвентаризации; сжимаемость известна лишь для измеренных объектов.",
             "Нет полной истории обращений: неизвестная дата не доказывает, что к файлу никогда не обращались."]})
+    metrics["reference_view"] = calculate_reference_view(records, total_bytes=metrics["total_bytes"],
+        configuration=config, now=now)
     deletions = DeletionRequest.objects.filter(state="done").filter(Q(batch__in=batches) | Q(asset__batch__in=batches))
     metrics["deleted_file_bytes_known"] = deletions.aggregate(v=Sum("removed_bytes"))["v"] or 0
     metrics["deletion_unknown_results"] = deletions.filter(removed_bytes__isnull=True).count()

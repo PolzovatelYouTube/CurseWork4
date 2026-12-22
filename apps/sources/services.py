@@ -68,6 +68,20 @@ def _date(value):
     try: return timezone.make_aware(datetime.fromisoformat(str(value).replace("Z", "+00:00"))) if datetime.fromisoformat(str(value).replace("Z", "+00:00")).tzinfo is None else datetime.fromisoformat(str(value).replace("Z", "+00:00"))
     except ValueError: return None
 
+def projected_row(row):
+    """Keep overlong input in raw_payload/normalized, never truncate a requisite.
+
+    The bounded display column stays empty and the row is marked invalid. This
+    permits the remaining file to load on PostgreSQL, whose VARCHAR is strict.
+    """
+    projected, errors = row.copy(), []
+    for field in SourceRecord._meta.fields:
+        if field.name in row and field.max_length and len(row[field.name]) > field.max_length:
+            projected[field.name] = ""
+            errors.append(("field_length_exceeded", field.name,
+                           f"Поле {field.name}: превышена длина {field.max_length}; исходное значение сохранено в raw_payload и normalized, поле представления не заполнено."))
+    return projected, errors
+
 def process_batch(batch_id):
     failure = None
     with transaction.atomic():
@@ -83,9 +97,10 @@ def process_batch(batch_id):
             with transaction.atomic():
                 for row in read_rows(batch.file):
                     normalized = normalize_record(row)
-                    errors = validate(normalized)
+                    projected, length_errors = projected_row(row)
+                    errors = validate(normalized) + length_errors
                     fingerprint = hashlib.sha256(json.dumps(normalized, ensure_ascii=False, sort_keys=True).encode()).hexdigest()
-                    record = SourceRecord.objects.create(batch=batch, source=batch.source, source_record_id=row.get("source_record_id", ""), name=row.get("name", ""), inn=row.get("inn", ""), kpp=row.get("kpp", ""), ogrn=row.get("ogrn", ""), address=row.get("address", ""), phone=row.get("phone", ""), email=row.get("email", ""), bank_details={"raw": row.get("bank_details", "")} if row.get("bank_details") else {}, status=row.get("status", ""), source_updated_at=_date(row.get("source_updated_at")), normalized=normalized, raw_payload=row, fingerprint=fingerprint, is_valid=not errors, validation_errors=[message for _, _, message in errors])
+                    record = SourceRecord.objects.create(batch=batch, source=batch.source, source_record_id=projected.get("source_record_id", ""), name=projected.get("name", ""), inn=projected.get("inn", ""), kpp=projected.get("kpp", ""), ogrn=projected.get("ogrn", ""), address=projected.get("address", ""), phone=projected.get("phone", ""), email=projected.get("email", ""), bank_details={"raw": row.get("bank_details", "")} if row.get("bank_details") else {}, status=projected.get("status", ""), source_updated_at=_date(row.get("source_updated_at")), normalized=normalized, raw_payload=row, fingerprint=fingerprint, is_valid=not errors, validation_errors=[message for _, _, message in errors])
                     QualityIssue.objects.bulk_create([QualityIssue(record=record, rule_code=code, field_name=field, severity=QualityIssue.Severity.ERROR, message=message) for code, field, message in errors])
                     if errors: invalid_count += 1
                     else: valid_count += 1

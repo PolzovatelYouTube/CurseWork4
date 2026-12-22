@@ -236,6 +236,8 @@ class MetricsTests(TestCase):
         chart = response.context["chart"]
         self.assertEqual(len(chart["history"]), 30)
         self.assertIsInstance(chart["contributions"][0], float)
+        self.assertEqual(chart["contributions"], [response.context["snapshot"].metrics["contributions"][key]
+                                               for key in ("volume","redundancy","relevance","quality")])
         self.assertContains(response, 'id="metrics-chart" type="application/json"')
         self.assertContains(response, "61.25")
         self.assertEqual(chart["history"][-1]["date"], response.context["snapshot"].metrics["measured_at"])

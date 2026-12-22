@@ -21,3 +21,8 @@ class GoldenSupplierForm(forms.ModelForm):
             if data.get(field) and not validator(data[field]):
                 self.add_error(field, "Некорректное значение.")
         return data
+
+
+class SourcePromotionForm(forms.Form):
+    comment = forms.CharField(label="Основание проверки", max_length=500, widget=forms.Textarea(attrs={"rows":3}))
+    confirmed = forms.BooleanField(label="Проверены реквизиты исходной записи и отсутствие нерешённых кандидатов")

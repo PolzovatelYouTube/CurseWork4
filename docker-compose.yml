@@ -1,3 +1,4 @@
+name: masterdata
 services:
   db:
     image: postgres:17-alpine

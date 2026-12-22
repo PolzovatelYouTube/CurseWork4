@@ -5,6 +5,35 @@ from django.db import connection
 from .models import AuditEvent
 from .services import append_event, verify_chain
 class AuditTests(TestCase):
+    def test_valid_legacy_hash_cannot_follow_v2_even_when_recomputed(self):
+        import hashlib
+        from django.utils import timezone
+        from .services import event_body,_canonical
+        first=append_event(actor=None,action="CREATE",entity_type="Test",entity_id="v2")
+        body=event_body(actor=None,action="LEGACY",entity_type="Test",entity_id="downgrade",before=None,after=None,metadata={},previous_hash=first.event_hash,hash_version=1)
+        legacy=AuditEvent.objects.create(action="LEGACY",entity_type="Test",entity_id="downgrade",metadata={},
+            previous_hash=first.event_hash,event_hash=hashlib.sha256(_canonical(body).encode()).hexdigest(),hash_version=1,created_at=timezone.now())
+        self.assertEqual(verify_chain(),(False,legacy.pk))
+
+    def test_timestamp_tampering_is_detected(self):
+        from datetime import timedelta
+        event = append_event(actor=None, action="CREATE", entity_type="Test", entity_id="timestamp")
+        self.assertEqual(event.hash_version, 2)
+        with connection.cursor() as cursor:
+            cursor.execute("UPDATE audit_auditevent SET created_at = %s WHERE id = %s", [event.created_at + timedelta(seconds=1), event.pk])
+        self.assertEqual(verify_chain(), (False, event.pk))
+
+    def test_legacy_hash_is_preserved_and_new_event_extends_it(self):
+        import hashlib
+        from django.utils import timezone
+        from .services import event_body, _canonical
+        body = event_body(actor=None, action="LEGACY", entity_type="Test", entity_id="legacy", before=None, after=None, metadata={}, previous_hash="")
+        old_hash = hashlib.sha256(_canonical(body).encode()).hexdigest()
+        AuditEvent.objects.create(action="LEGACY", entity_type="Test", entity_id="legacy", metadata={},
+                                  previous_hash="", event_hash=old_hash, hash_version=1, created_at=timezone.now())
+        event = append_event(actor=None, action="CREATE", entity_type="Test", entity_id="new")
+        self.assertEqual(event.previous_hash, old_hash)
+        self.assertEqual(verify_chain(), (True, None))
     def test_chain(self):
         user = get_user_model().objects.create_user("tester", password="safe-test-password")
         append_event(actor=user, action="CREATE", entity_type="Test", entity_id="1", after={"ok": True})

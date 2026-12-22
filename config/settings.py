@@ -45,6 +45,7 @@ STORAGES = {"staticfiles": {"BACKEND": "whitenoise.storage.CompressedManifestSta
 MEDIA_URL = "media/"
 MEDIA_ROOT = BASE_DIR / "media"
 BACKUP_ROOT = BASE_DIR / "backups"
+BACKUP_ENCRYPTION_KEY = env("BACKUP_ENCRYPTION_KEY")
 RESTORE_MEDIA_ROOT = BACKUP_ROOT / "restored-media"
 if env("RESTORE_POSTGRES_HOST"):
     DATABASES["restore"] = {"ENGINE": "django.db.backends.postgresql", "NAME": env("RESTORE_POSTGRES_DB", "masterdata_restore"),

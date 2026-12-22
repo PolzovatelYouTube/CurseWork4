@@ -129,6 +129,21 @@ class MergeConflictTests(TestCase):
 
 @override_settings(FUZZY_MATCH_THRESHOLD=0.72)
 class FindMergeCandidatesTests(TestCase):
+    def test_candidate_pages_reach_pairs_beyond_previous_200_limit(self):
+        from django.contrib.auth.models import Group
+        from django.urls import reverse
+        self.user.groups.add(Group.objects.get_or_create(name="Data Steward")[0])
+        self.client.force_login(self.user)
+        left = self.make_record(self.previous)
+        rights = SourceRecord.objects.bulk_create([SourceRecord(batch=self.current, source=self.source,
+                      name=f"Synthetic {i}", inn="7707083893", raw_payload={}) for i in range(201)])
+        MergeCandidate.objects.bulk_create([MergeCandidate(left_record=left,right_record=right,confidence=.9) for right in rights])
+        response = self.client.get(reverse("candidates"), {"page":9})
+        self.assertEqual(response.context["page"].paginator.count,201)
+        self.assertEqual(len(response.context["candidates"]),1)
+        self.assertEqual(response.context["candidates"][0].right_record_id,rights[-1].pk)
+        self.assertContains(response,"9 / 9")
+
     def setUp(self):
         self.user = get_user_model().objects.create_user(username="synthetic-steward")
         self.source = DataSource.objects.create(
@@ -222,16 +237,41 @@ class FindMergeCandidatesTests(TestCase):
 
 
 class MatchScoreRegressionTests(SimpleTestCase):
+    def score(self, left, right):
+        return match_score(SimpleNamespace(normalized=left), SimpleNamespace(normalized=right))
+
+    def test_empty_values_and_invalid_exact_values_are_not_evidence(self):
+        for payload in ({}, {"name": "", "address": ""}, {"inn": "0000000000"},
+                        {"email": "invalid"}, {"phone": "+12"}):
+            with self.subTest(payload=payload):
+                score, similarity, reasons = self.score(payload, payload)
+                self.assertEqual((score, similarity, reasons), (0.0, 0.0, []))
+
+    def test_different_valid_inns_override_shared_contacts_and_identical_name(self):
+        self.assertTrue(valid_inn("7736050003"))
+        left = {"name": "АЛЬФА", "inn": "7707083893", "email": "shared@example.invalid", "phone": "+74950000000"}
+        right = {**left, "inn": "7736050003"}
+        self.assertEqual(self.score(left, right)[0], 0)
+
+    def test_shared_valid_contact_requires_name_support(self):
+        for field, value in (("email", "shared@example.invalid"), ("phone", "+74950000000")):
+            self.assertEqual(self.score({field: value}, {field: value})[0], 0)
+
+    def test_empty_address_does_not_add_similarity(self):
+        score, _, _ = self.score({"name": "ALPHA"}, {"name": "ALPHA"})
+        self.assertEqual(score, 0)
+
     def test_existing_score_formula_for_all_branches(self):
         left = {"name": "SYNTHETIC ALPHA", "address": "TEST STREET"}
         right = {"name": "SYNTHETIC ALFA", "address": "TEST ROAD"}
-        name = SequenceMatcher(None, left["name"], right["name"]).ratio()
-        address = SequenceMatcher(None, left["address"], right["address"]).ratio()
+        from .services import text_similarity
+        name = text_similarity(left["name"], right["name"])
+        address = text_similarity(left["address"], right["address"])
         cases = [
             ("inn", "7707083893", 0.90 + 0.10 * name, ["inn"]),
             ("email", "synthetic@example.invalid", 0.75 + 0.25 * name, ["email"]),
             ("phone", "+74950000000", 0.65 + 0.25 * name + 0.10 * address, ["phone"]),
-            (None, None, 0.80 * name + 0.20 * address, ["similar_name"]),
+            (None, None, 0.0, []),
         ]
         for field, value, expected, reasons in cases:
             with self.subTest(field=field):

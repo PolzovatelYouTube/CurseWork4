@@ -18,7 +18,7 @@ class MetricConfiguration(TimeStampedModel):
     created_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.PROTECT)
     weights = models.JSONField(default=default_weights)
     quality_weights = models.JSONField(default=default_quality_weights)
-    volume_budget_bytes = models.PositiveBigIntegerField(default=1000000000)
+    volume_budget_bytes = models.PositiveBigIntegerField(default=104857600)
     stale_days = models.PositiveIntegerField(default=365)
     unused_days = models.PositiveIntegerField(default=365)
     price_per_gb = models.FloatField(null=True, blank=True)

@@ -9,9 +9,9 @@ from django.shortcuts import get_object_or_404, redirect, render
 from apps.common.permissions import role_required, ROLES, visible_suppliers, visible_imports
 from apps.common.catalog import CatalogFilter, filter_metadata, page_context
 from apps.sources.models import ImportBatch, SourceRecord
-from .forms import GoldenSupplierForm
+from .forms import GoldenSupplierForm, SourcePromotionForm
 from .models import GoldenSupplier, MergeCandidate
-from .services import approve_candidate, reject_candidate, merge_fields, save_supplier
+from .services import approve_candidate, reject_candidate, merge_fields, save_supplier, promote_source_record
 
 @role_required(*ROLES)
 def supplier_list(request):
@@ -34,14 +34,15 @@ def supplier_list(request):
 
 @role_required("Data Steward", "Администратор")
 def candidates(request):
-    rows = list(MergeCandidate.objects.select_related("left_record__source", "right_record__source", "left_record__batch", "right_record__batch").filter(state=MergeCandidate.State.PENDING).order_by("-confidence")[:200])
-    for item in rows:
+    rows = MergeCandidate.objects.select_related("left_record__source", "right_record__source", "left_record__batch", "right_record__batch").filter(state=MergeCandidate.State.PENDING).order_by("-confidence", "pk")
+    page = Paginator(rows, 25).get_page(request.GET.get("page"))
+    for item in page:
         item.fields_to_merge = merge_fields(item)
         item.archive_blocked = bool(item.left_record.batch.archived_at or item.right_record.batch.archived_at)
         if not item.archive_blocked:
             goldens = {value for value in (item.left_record.golden_record_id, item.right_record.golden_record_id) if value}
             item.archive_blocked = SourceRecord.objects.filter(golden_record_id__in=goldens, batch__archived_at__isnull=False).exists()
-    return render(request, "suppliers/candidates.html", {"candidates": rows})
+    return render(request, "suppliers/candidates.html", {"candidates": page, "page": page, "page_query": ""})
 
 @role_required("Data Steward", "Администратор")
 def decide(request, candidate_id, decision):
@@ -83,3 +84,19 @@ def supplier_detail(request, supplier_id):
     golden = get_object_or_404(visible_suppliers(request.user, GoldenSupplier.objects.all()), pk=supplier_id)
     batches = visible_imports(request.user, ImportBatch.objects.filter(records__golden_record=golden)).distinct().order_by("pk")
     return render(request, "suppliers/detail.html", {"golden": golden, "batches": batches, "versions": golden.versions.order_by("-version")})
+
+
+@role_required("Data Steward", "Администратор")
+def source_promote(request, record_id):
+    record = get_object_or_404(SourceRecord.objects.select_related("batch","source","golden_record"), pk=record_id)
+    form = SourcePromotionForm(request.POST if request.method == "POST" else None)
+    if request.method == "POST" and form.is_valid():
+        try:
+            golden = promote_source_record(record.pk, request.user, form.cleaned_data["comment"])
+            messages.success(request, "Эталон создан из проверенной исходной записи. Происхождение полей сохранено.")
+            return redirect("supplier_detail", supplier_id=golden.pk)
+        except ValidationError as exc:
+            form.add_error(None, " ".join(exc.messages))
+        except IntegrityError:
+            form.add_error(None, "Эталон с этим ИНН уже создан другим запросом; обновите данные и проверьте связи.")
+    return render(request, "suppliers/promote.html", {"record":record,"form":form})

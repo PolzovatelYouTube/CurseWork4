@@ -1,9 +1,9 @@
-"""Replace these placeholders with information approved for publication."""
+"""Author information supplied by the author on 19 October 2026."""
 AUTHOR = {
-    "full_name": "Укажите ФИО",
-    "group": "Укажите группу",
-    "university": "Укажите вуз",
-    "contacts": "Укажите контакты для публикации или «не публиковать»",
-    "experience": "Укажите опыт",
-    "work_dates": "Укажите даты работы над проектом",
+    "full_name": "Орловский Денис Максимович",
+    "group": "ИД23-3",
+    "university": "Финансовый университет",
+    "contacts": "Не указаны",
+    "experience": "Не указан",
+    "work_dates": "2026",
 }

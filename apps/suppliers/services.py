@@ -1,44 +1,143 @@
 from difflib import SequenceMatcher
+from collections import defaultdict, Counter
+import json
 from django.conf import settings
 from django.db import transaction
 from django.db.models import Q
-from django.core.exceptions import ValidationError
+from django.core.exceptions import ValidationError, PermissionDenied
 from django.utils import timezone
 from apps.audit.services import append_event
 from apps.sources.models import SourceRecord, ImportBatch
 from apps.quality.normalizers import normalize_record
-from apps.quality.validators import valid_inn
+from apps.quality.validators import valid_inn, valid_ogrn, valid_email, valid_phone
 from .models import GoldenSupplier, GoldenSupplierVersion, MergeCandidate
 
+MATCH_EXHAUSTIVE_LIMIT = 200
+MATCHING_RULES_VERSION = "supplier-match-v3"
+
+
+def _record_order(record):
+    pk = getattr(record, "pk", getattr(record, "id", None))
+    # Persisted SourceRecord IDs are the canonical key. The value fallback only
+    # supports pure comparators/tests without DB objects and is deterministic.
+    return (0, int(pk)) if pk is not None else (1, json.dumps(record.normalized, sort_keys=True, ensure_ascii=False))
+
+
+def text_similarity(a, b):
+    """Maximum of character-order and token-sorted comparisons; empty is zero."""
+    a, b = (a or "").strip(), (b or "").strip()
+    if not a or not b:
+        return 0.0
+    direct = SequenceMatcher(None, a, b, autojunk=False).ratio()
+    token_sorted = SequenceMatcher(None, " ".join(sorted(a.split())),
+                                  " ".join(sorted(b.split())), autojunk=False).ratio()
+    return max(direct, token_sorted)
+
+
 def match_score(left, right):
+    left, right = sorted((left, right), key=_record_order)
     ln, rn = left.normalized, right.normalized
     reasons = []
-    name_similarity = SequenceMatcher(None, ln.get("name", ""), rn.get("name", "")).ratio()
-    address_similarity = SequenceMatcher(None, ln.get("address", ""), rn.get("address", "")).ratio()
-    if ln.get("inn") and ln["inn"] == rn.get("inn"):
+    name_similarity = text_similarity(ln.get("name"), rn.get("name"))
+    address_similarity = text_similarity(ln.get("address"), rn.get("address"))
+    left_inn, right_inn = ln.get("inn", ""), rn.get("inn", "")
+    # A supplier denotes a legal entity; a shared contact never overrides two INNs.
+    if valid_inn(left_inn) and valid_inn(right_inn) and left_inn != right_inn:
+        return 0.0, name_similarity, ["conflicting_valid_inn"]
+    if valid_inn(left_inn) and left_inn == right_inn:
         reasons.append("inn")
         confidence = 0.90 + 0.10 * name_similarity
-    elif ln.get("email") and ln["email"] == rn.get("email"):
+    elif valid_ogrn(ln.get("ogrn", "")) and ln["ogrn"] == rn.get("ogrn"):
+        reasons.append("ogrn")
+        confidence = 0.90 + 0.10 * name_similarity
+    elif name_similarity >= 0.80 and valid_email(ln.get("email", "")) and ln["email"] == rn.get("email"):
         reasons.append("email")
         confidence = 0.75 + 0.25 * name_similarity
-    elif ln.get("phone") and ln["phone"] == rn.get("phone"):
+    elif name_similarity >= 0.80 and valid_phone(ln.get("phone", "")) and ln["phone"] == rn.get("phone"):
         reasons.append("phone")
         confidence = 0.65 + 0.25 * name_similarity + 0.10 * address_similarity
-    else:
+    elif name_similarity >= 0.80 and address_similarity >= 0.80:
         confidence = 0.80 * name_similarity + 0.20 * address_similarity
-        if name_similarity >= 0.80:
-            reasons.append("similar_name")
+        reasons.extend(("similar_name", "supporting_address"))
+    else:
+        confidence = 0.0
     return min(1.0, confidence), name_similarity, reasons
 
-def find_merge_candidates(batch_id):
-    current = SourceRecord.objects.filter(batch_id=batch_id, batch__archived_at__isnull=True)
-    for left in current.iterator():
-        pool = SourceRecord.objects.filter(~Q(batch_id=batch_id) | Q(pk__gt=left.pk), batch__archived_at__isnull=True)
-        for right in pool.iterator():
-            a, b = sorted((left.pk, right.pk))
-            confidence, name_similarity, reasons = match_score(left, right)
-            if confidence >= settings.FUZZY_MATCH_THRESHOLD:
-                MergeCandidate.objects.get_or_create(left_record_id=a, right_record_id=b, defaults={"confidence": confidence, "name_similarity": name_similarity, "exact_reasons": reasons})
+
+def blocking_keys(record):
+    """Union of exact valid identifiers/contacts and lexical name passes.
+
+    No block is silently capped. Common keys can still cause quadratic work;
+    the report exposes the largest block and the actual comparison count.
+    """
+    values, keys = record.normalized, set()
+    for field, validator in (("inn", valid_inn), ("ogrn", valid_ogrn),
+                             ("email", valid_email), ("phone", valid_phone)):
+        value = values.get(field, "")
+        if validator(value):
+            keys.add((field, value))
+    for token in values.get("name", "").split():
+        keys.add(("name_token", token))
+        size = 2 if len(token) < 7 else 3
+        for i in range(len(token) - size + 1):
+            keys.add(("name_qgram", token[i:i+size]))
+    return keys
+
+
+def matching_pair_selection(records, *, current_ids=None, exhaustive_limit=MATCH_EXHAUSTIVE_LIMIT, force_exhaustive=False):
+    """Return a lazy unique canonical pair stream and an incremented report.
+
+    current_ids restricts comparisons to pairs touching the current import.
+    The index is built in memory over active source rows; no industrial-scale
+    or worst-case subquadratic guarantee is implied.
+    """
+    records = sorted(records, key=_record_order)
+    by_id = {record.pk: record for record in records}
+    current = set(by_id) if current_ids is None else set(current_ids) & set(by_id)
+    n, m = len(records), len(current)
+    exhaustive = force_exhaustive or n <= exhaustive_limit
+    keys = {record.pk: blocking_keys(record) for record in records}
+    index = defaultdict(set)
+    if not exhaustive:
+        for pk, values in keys.items():
+            for key in values:
+                index[key].add(pk)
+    report = {"rules_version": MATCHING_RULES_VERSION, "mode": "exhaustive" if exhaustive else "blocking",
+              "total_records": n, "current_records": m, "eligible_pairs": m*(n-m)+m*(m-1)//2,
+              "compared_pairs": 0, "pass_pair_hits": {}, "largest_block": max(map(len,index.values()),default=0),
+              "passes": ["inn", "ogrn", "email", "phone", "name_token", "name_qgram"],
+              "exhaustive_limit": exhaustive_limit}
+    pass_hits = Counter()
+    def pairs():
+        for pk in sorted(current):
+            pool = set(by_id) if exhaustive else set().union(*(index[key] for key in keys[pk]))
+            for other in sorted(pool):
+                if pk == other or (other in current and other < pk):
+                    continue
+                a, b = sorted((pk, other))
+                report["compared_pairs"] += 1
+                if not exhaustive:
+                    pass_hits.update({key[0] for key in keys[pk] & keys[other]})
+                    report["pass_pair_hits"] = dict(pass_hits)
+                yield by_id[a], by_id[b]
+    return pairs(), report
+
+
+def find_merge_candidates(batch_id, *, force_exhaustive=False, exhaustive_limit=MATCH_EXHAUSTIVE_LIMIT):
+    records = list(SourceRecord.objects.filter(batch__archived_at__isnull=True).order_by("pk"))
+    current_ids = {record.pk for record in records if record.batch_id == batch_id}
+    pairs, report = matching_pair_selection(records, current_ids=current_ids,
+        exhaustive_limit=exhaustive_limit, force_exhaustive=force_exhaustive)
+    proposed = created_count = 0
+    for left, right in pairs:
+        confidence, name_similarity, reasons = match_score(left, right)
+        if confidence >= settings.FUZZY_MATCH_THRESHOLD:
+            proposed += 1
+            _, created = MergeCandidate.objects.get_or_create(left_record_id=left.pk, right_record_id=right.pk,
+                defaults={"confidence": confidence, "name_similarity": name_similarity, "exact_reasons": reasons})
+            created_count += created
+    report.update(proposed_pairs=proposed, created_candidates=created_count)
+    return report
 
 def _snapshot(golden):
     return {field: getattr(golden, field) for field in ("name", "inn", "kpp", "ogrn", "address", "phone", "email", "bank_details", "status")}
@@ -151,3 +250,62 @@ def reject_candidate(candidate_id, user, comment=""):
     candidate.state, candidate.decided_by, candidate.decided_at, candidate.comment = MergeCandidate.State.REJECTED, user, timezone.now(), comment
     candidate.save()
     append_event(actor=user, action="MERGE_REJECTED", entity_type="MergeCandidate", entity_id=candidate.id, after={"comment": comment})
+
+
+@transaction.atomic
+def promote_source_record(record_id, user, comment=""):
+    """Register one checked source row without correcting its original values.
+
+    Promotion does not infer missing/invalid identifiers from a truth label and
+    does not resolve a pending duplicate candidate. Each field keeps lineage.
+    """
+    from apps.common.permissions import can_manage_data
+    from apps.sources.services import validate, projected_row
+    from .forms import GoldenSupplierForm
+    if not can_manage_data(user):
+        raise PermissionDenied("Создание эталона из исходной записи доступно дата-стюарду и администратору.")
+    batch_id = SourceRecord.objects.values_list("batch_id", flat=True).get(pk=record_id)
+    batch = ImportBatch.objects.select_for_update().get(pk=batch_id)
+    record = SourceRecord.objects.select_for_update().get(pk=record_id)
+    if record.batch_id != batch.pk or batch.archived_at or batch.file_deleted_at:
+        raise ValidationError("Промоция недоступна: исходный набор изменён, архивирован либо его файл удалён.")
+    if batch.status != ImportBatch.Status.COMPLETED:
+        raise ValidationError("Промоция доступна после успешного завершения импорта.")
+    if record.golden_record_id:
+        if record.golden_record.merged_into_id:
+            raise ValidationError("Исходная запись связана с историческим эталоном; проверьте связи.")
+        return record.golden_record
+    if MergeCandidate.objects.filter(Q(left_record=record) | Q(right_record=record), state=MergeCandidate.State.PENDING).exists():
+        raise ValidationError("Сначала рассмотрите ожидающие решения кандидаты этой записи.")
+    values = {field: getattr(record, field) for field in MERGE_FIELDS}
+    _, length_errors = projected_row(record.raw_payload)
+    for _, field, _ in length_errors:
+        if field in values:
+            values[field] = record.raw_payload[field]
+    normalized = normalize_record(values)
+    errors = validate(normalized) + length_errors
+    if errors:
+        raise ValidationError([message for _, _, message in errors])
+    values["inn"] = normalized["inn"]
+    values["status"] = values["status"] or "active"
+    if GoldenSupplier.objects.filter(inn=values["inn"], merged_into__isnull=True).exists():
+        raise ValidationError("Действующий эталон с этим ИНН уже существует; проверьте и согласуйте связи.")
+    form = GoldenSupplierForm(data=values)
+    if not form.is_valid():
+        raise ValidationError([f"{field}: {message}" for field, messages in form.errors.items() for message in messages])
+    golden = form.save(commit=False)
+    golden.bank_details = values["bank_details"] or {}
+    golden.created_by = golden.updated_by = user
+    golden.last_verified_at = timezone.now()
+    golden.full_clean()
+    golden.save()
+    record.golden_record = golden
+    record.save(update_fields=["golden_record"])
+    reason = (comment or "Проверка и создание эталона из одиночной исходной записи")[:500]
+    GoldenSupplierVersion.objects.create(golden=golden, version=1, snapshot=_snapshot(golden), changed_by=user, reason=reason)
+    append_event(actor=user, action="SOURCE_PROMOTED", entity_type="GoldenSupplier", entity_id=golden.pk,
+        after=_snapshot(golden), metadata={"source_records": [record.pk], "source_id": record.source_id,
+        "field_sources": {field: {"record_id": record.pk, "source_id": record.source_id} for field in MERGE_FIELDS},
+        "source_updated_at": record.source_updated_at.isoformat() if record.source_updated_at else None,
+        "reason": reason, "validation": "local format/checksum checks; not external register verification"})
+    return golden

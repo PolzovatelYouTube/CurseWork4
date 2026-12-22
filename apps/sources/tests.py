@@ -88,6 +88,24 @@ class XlsxImportTests(TestCase):
         self.assertEqual((batch.row_count, batch.valid_count, batch.invalid_count), (2, 2, 0))
         self.assertEqual(list(batch.records.values_list("name", flat=True)), ["Alpha", "Beta"])
 
+    def test_overlong_kpp_is_preserved_and_does_not_rollback_other_rows(self):
+        long_kpp = "990101001123"
+        batch = ImportBatch.objects.create(source=self.source, uploaded_by=self.user, original_name="long.xlsx",
+            checksum_sha256="long-kpp", file=xlsx_file([
+                ["Наименование", "ИНН", "КПП"], ["Alpha", "7707083893", long_kpp],
+                ["Beta", "7736050003", "773601001"]]))
+        process_batch(batch.pk)
+        batch.refresh_from_db()
+        self.assertEqual((batch.status, batch.row_count, batch.valid_count, batch.invalid_count), ("completed", 2, 1, 1))
+        record = batch.records.get(name="Alpha")
+        self.assertEqual(record.raw_payload["kpp"], long_kpp)
+        self.assertEqual(record.normalized["kpp"], long_kpp)
+        self.assertEqual(record.kpp, "")
+        self.assertTrue(record.quality_issues.filter(rule_code="field_length_exceeded", field_name="kpp").exists())
+        from apps.quality.services import calculate_snapshot
+        counts = calculate_snapshot(persist=False).metrics["record_counts"]
+        self.assertEqual((counts["invalid"],counts["incomplete"]),(1,0))
+
     def test_empty_workbook_and_header_only_complete_with_zero_records(self):
         for index, rows in enumerate(([], [["Наименование", "ИНН"]])):
             with self.subTest(rows=rows):

@@ -28,6 +28,22 @@ def snapshots_for(user, limit=30):
 def dashboard(request):
     history = snapshots_for(request.user)
     snapshot = history[0] if history else None
+    reference_view = snapshot.metrics.get("reference_view") if snapshot else None
+    reference_unavailable_reason = None
+    reference_coverage_percent = None
+    if reference_view:
+        coverage = reference_view["coverage"]
+        if coverage["source_row_ratio"] is not None:
+            reference_coverage_percent = 100 * coverage["source_row_ratio"]
+        if not coverage["source_rows"]:
+            reference_unavailable_reason = "В области снимка нет исходных записей."
+        elif not coverage["complete_closed_domain"]:
+            reasons = []
+            if coverage["unlinked_rows"]:
+                reasons.append("Не все исходные строки связаны с действующими эталонами.")
+            if coverage["external_source_rows"]:
+                reasons.append("Эталоны также связаны со строками за границей этой области.")
+            reference_unavailable_reason = " ".join(reasons)
     comparisons = []
     if snapshot:
         for config in MetricConfiguration.objects.order_by("-pk")[:20]:
@@ -36,11 +52,13 @@ def dashboard(request):
                 continue
             _, _, index = index_components(snapshot.total_records, snapshot.total_bytes, snapshot.metrics["record_counts"], config)
             comparisons.append({"name": str(config), "index": index})
-    chart = {"contributions": list(snapshot.metrics["contributions"].values()) if snapshot else [],
+    chart = {"contributions": [snapshot.metrics["contributions"][key] for key in ("volume", "redundancy", "relevance", "quality")] if snapshot else [],
              "history": [{"date": row.metrics["measured_at"], "index": row.ecology_index, "bytes": row.total_bytes,
                           "configuration": row.configuration_values.get("version")} for row in reversed(history)],
              "distribution": snapshot.metrics["distributions"]["kind"] if snapshot else {}}
     return render(request, "dashboard/index.html", {"snapshot": snapshot, "chart": chart,
+        "reference_view": reference_view, "reference_unavailable_reason": reference_unavailable_reason,
+        "reference_coverage_percent": reference_coverage_percent,
         "comparisons": comparisons, "can_refresh": can_manage_data(request.user) or request.user.groups.filter(name="Владелец данных").exists(),
         "can_configure": can_manage_data(request.user)})
 

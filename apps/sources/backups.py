@@ -9,19 +9,46 @@ from pathlib import Path, PurePosixPath
 import shutil
 import tempfile
 import uuid
+from cryptography.fernet import Fernet, InvalidToken
 from django.apps import apps
 from django.conf import settings
 from django.core.exceptions import ValidationError, PermissionDenied
 from django.core.management import call_command
 from django.db import connections, transaction
 from django.utils import timezone
-from apps.audit.services import append_event, _canonical
+from apps.audit.services import append_event, _canonical, event_body
 from apps.common.permissions import has_role
 from .deletion import fingerprint_file
 from .models import StorageJob
 from .storage_guard import exclusive_operation
 
-FORMAT = "masterdata-logical-v1"
+FORMAT = "masterdata-logical-v2"
+LEGACY_FORMAT = "masterdata-logical-v1"
+ENCRYPTED_HEADER = b"MDMENC1\n"
+
+
+def backup_cipher():
+    key = getattr(settings, "BACKUP_ENCRYPTION_KEY", "")
+    try:
+        return Fernet(key.encode("ascii") if isinstance(key, str) else key)
+    except (ValueError, TypeError, UnicodeError) as exc:
+        raise ValidationError("Укажите отдельный BACKUP_ENCRYPTION_KEY для шифрования резервных копий.") from exc
+
+
+def encrypt_component(data):
+    return ENCRYPTED_HEADER + backup_cipher().encrypt(data)
+
+
+def read_component(path, *, require_encrypted=False):
+    data = path.read_bytes()
+    if data.startswith(ENCRYPTED_HEADER):
+        try:
+            return backup_cipher().decrypt(data[len(ENCRYPTED_HEADER):])
+        except InvalidToken as exc:
+            raise ValidationError("Компонент копии повреждён либо ключ шифрования не подходит.") from exc
+    if require_encrypted:
+        raise ValidationError("Ожидался зашифрованный компонент копии.")
+    return data
 
 
 def canonical(value):
@@ -218,8 +245,11 @@ def verify_chain(job):
             raise ValidationError("Символические ссылки в копии не допускаются.")
         if fingerprint_file(path)[1] != current.manifest_sha256:
             raise ValidationError("Контрольная сумма манифеста не совпадает.")
-        manifest = json.loads(path.read_text(encoding="utf-8"))
-        if manifest["format"] != FORMAT or manifest["job"] != str(current.pk) or manifest["code"] != code_version() or manifest["postgres_major"] != 17:
+        manifest = json.loads(read_component(path))
+        encrypted = manifest["format"] == FORMAT
+        if encrypted and not path.read_bytes().startswith(ENCRYPTED_HEADER):
+            raise ValidationError("Манифест новой копии должен быть зашифрован.")
+        if manifest["format"] not in (FORMAT, LEGACY_FORMAT) or manifest["job"] != str(current.pk) or manifest["code"] != code_version() or manifest["postgres_major"] != 17:
             raise ValidationError("Копия несовместима с версией проекта или PostgreSQL.")
         if manifest["operation"] != current.operation or manifest["parent"] != (str(current.parent_id) if current.parent_id else None):
             raise ValidationError("Порядок цепочки не совпадает с манифестом.")
@@ -227,7 +257,7 @@ def verify_chain(job):
             raise ValidationError("Хеш родительской копии не совпадает.")
         if fingerprint_file(directory / "db.json")[1] != manifest["database_sha256"]:
             raise ValidationError("Контрольная сумма данных БД не совпадает.")
-        payload = json.loads((directory / "db.json").read_text(encoding="utf-8"))
+        payload = json.loads(read_component(directory / "db.json", require_encrypted=encrypted))
         for name, info in manifest["files_upsert"].items():
             safe_relative(name)
             checksum = info["sha256"]
@@ -235,7 +265,8 @@ def verify_chain(job):
                 raise ValidationError("Некорректный SHA-256 компонента.")
             blob = directory / "files" / checksum
             if blob.is_symlink(): raise ValidationError("Файловый компонент является символической ссылкой.")
-            if fingerprint_file(blob) != (info["bytes"], checksum):
+            plaintext = read_component(blob, require_encrypted=encrypted)
+            if (len(plaintext), hashlib.sha256(plaintext).hexdigest()) != (info["bytes"], checksum):
                 raise ValidationError("Повреждён файловый компонент копии.")
         for name in manifest["files_delete"]: safe_relative(name)
         chain.append((current, manifest, payload, directory))
@@ -275,17 +306,27 @@ def validate_audit(db):
     columns = [c[0] for c in db["schema"][table]["columns"]]
     rows = [dict(zip(columns, map(unpack, values))) for values in db["tables"][table].values()]
     previous = ""
+    previous_version = 1
     rows.sort(key=lambda r: r["id"])
     for row in rows:
-        body = {"actor": row["actor_id"], "action": row["action"], "entity_type": row["entity_type"], "entity_id": row["entity_id"],
-                "before": row["before"], "after": row["after"], "metadata": row["metadata"], "previous_hash": previous}
+        version = row.get("hash_version",1)
+        if version < previous_version:
+            raise ValidationError("Версия хеша аудита понижена внутри цепочки.")
+        try:
+            body = event_body(actor=row["actor_id"], action=row["action"], entity_type=row["entity_type"], entity_id=row["entity_id"],
+                              before=row["before"], after=row["after"], metadata=row["metadata"], previous_hash=previous,
+                              hash_version=row.get("hash_version", 1), created_at=row.get("created_at"))
+        except ValueError as exc:
+            raise ValidationError("Неизвестная версия хеша аудита.") from exc
         if row["previous_hash"] != previous or row["event_hash"] != hashlib.sha256(_canonical(body).encode()).hexdigest():
             raise ValidationError("Историческая цепочка аудита повреждена.")
         previous = row["event_hash"]
+        previous_version = version
     return {"last_id": rows[-1]["id"] if rows else None, "last_hash": previous}
 
 
 def build_backup(job):
+    backup_cipher()  # Fail before collecting data if the deployment has no key.
     previous_db, previous_files = None, {}
     parent_manifest = None
     if job.operation == "incremental":
@@ -301,12 +342,13 @@ def build_backup(job):
     if directory.exists(): raise ValidationError("Каталог копии уже существует; перезапись запрещена.")
     temporary = Path(tempfile.mkdtemp(prefix=".partial-", dir=directory.parent))
     (temporary / "files").mkdir()
-    (temporary / "db.json").write_bytes(canonical(payload))
+    (temporary / "db.json").write_bytes(encrypt_component(canonical(payload)))
     for name, info in changed.items():
         blob = temporary / "files" / info["sha256"]
-        if not blob.exists(): shutil.copyfile(Path(settings.MEDIA_ROOT) / name, blob)
-        if fingerprint_file(blob) != (info["bytes"], info["sha256"]):
+        original = (Path(settings.MEDIA_ROOT) / name).read_bytes()
+        if (len(original), hashlib.sha256(original).hexdigest()) != (info["bytes"], info["sha256"]):
             raise ValidationError("Файл изменился во время копирования.")
+        if not blob.exists(): blob.write_bytes(encrypt_component(original))
     manifest = {"format": FORMAT, "job": str(job.pk), "operation": job.operation, "parent": str(job.parent_id) if job.parent_id else None,
                 "base": parent_manifest["base"] if parent_manifest else str(job.pk),
                 "parent_hash": job.parent.manifest_sha256 if job.parent_id else None, "code": code_version(), "postgres_major": 17,
@@ -314,7 +356,7 @@ def build_backup(job):
                 "database_sha256": fingerprint_file(temporary / "db.json")[1], "files_upsert": changed,
                 "files_delete": sorted(set(previous_files)-set(files)), "audit_boundary": audit, "measured_at": timezone.now().isoformat(),
                 "rows": {k: len(v) for k, v in db["tables"].items()}, "file_count": len(files), "file_bytes": sum(v["bytes"] for v in files.values())}
-    (temporary / "manifest.json").write_bytes(canonical(manifest))
+    (temporary / "manifest.json").write_bytes(encrypt_component(canonical(manifest)))
     temporary.rename(directory)
     return fingerprint_file(directory / "manifest.json")[1], {k: manifest[k] for k in ("rows", "file_count", "file_bytes", "audit_boundary", "state_hash")}
 
@@ -345,7 +387,7 @@ def restore_backup(job):
     for name, info in files.items():
         safe_relative(name)
         path = temporary / name
-        path.parent.mkdir(parents=True, exist_ok=True); shutil.copyfile(blobs[name], path)
+        path.parent.mkdir(parents=True, exist_ok=True); path.write_bytes(read_component(blobs[name]))
         if fingerprint_file(path) != (info["bytes"], info["sha256"]): raise ValidationError("Файл восстановления повреждён.")
     call_command("migrate", database="restore", interactive=False, verbosity=0, stdout=io.StringIO())
     if schema(target) != db["schema"]: raise ValidationError("Созданная схема несовместима с копией.")

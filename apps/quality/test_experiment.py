@@ -41,7 +41,7 @@ class SyntheticExperimentTests(TestCase):
                 truth = {frozenset(pair) for pair in (("A1", "A2"), ("A1", "A3"), ("A2", "A3"))}
                 detected = {frozenset((candidate.left_record.source_record_id, candidate.right_record.source_record_id)) for candidate in MergeCandidate.objects.select_related("left_record", "right_record")}
                 tp, fp, fn = len(truth & detected), len(detected - truth), len(truth - detected)
-                self.assertEqual((tp, fp, fn), (3, 1, 0))
+                self.assertEqual((tp, fp, fn), (3, 0, 0))
                 candidate_count = MergeCandidate.objects.count()
                 find_merge_candidates(batch.pk)
                 self.assertEqual(MergeCandidate.objects.count(), candidate_count)

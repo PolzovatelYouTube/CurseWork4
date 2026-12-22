@@ -19,10 +19,46 @@ from kombu.exceptions import OperationalError
 from apps.audit.services import append_event
 from apps.suppliers.models import GoldenSupplier, GoldenSupplierVersion
 from .models import DataSource, ImportBatch, SourceRecord, StorageJob
-from .backups import pack, unpack, pack_database_value, validate_audit, safe_relative, diff_state, run_storage_job, verify_chain, digest, restore_backup
+from .backups import pack, unpack, pack_database_value, validate_audit, safe_relative, diff_state, run_storage_job, verify_chain, digest, restore_backup, encrypt_component, read_component
 
 
 class BackupFormatTests(SimpleTestCase):
+    def test_backup_rejects_hash_version_downgrade_with_valid_hashes(self):
+        from apps.audit.services import event_body,_canonical
+        now=datetime(2026,10,19,tzinfo=datetime_timezone.utc)
+        rows={};previous=""
+        columns=[(key,0) for key in ("id","actor_id","created_at","hash_version","action","entity_type","entity_id","before","after","metadata","previous_hash","event_hash")]
+        for ident,version in ((1,2),(2,1)):
+            body=event_body(actor=None,action="CONTROL",entity_type="Test",entity_id=str(ident),before=None,after=None,metadata={},previous_hash=previous,hash_version=version,created_at=now)
+            checksum=hashlib.sha256(_canonical(body).encode()).hexdigest()
+            values=[ident,None,now,version,"CONTROL","Test",str(ident),None,None,{},previous,checksum]
+            rows[str(ident)]=[pack(v) for v in values];previous=checksum
+        state={"schema":{"audit_auditevent":{"columns":columns}},"tables":{"audit_auditevent":rows}}
+        with self.assertRaisesMessage(ValidationError,"понижена"):validate_audit(state)
+
+    def test_encrypted_component_roundtrip_and_wrong_key(self):
+        from cryptography.fernet import Fernet
+        plaintext = b"confidential synthetic supplier"
+        with tempfile.TemporaryDirectory(dir=".") as directory:
+            path = Path(directory) / "data"
+            with override_settings(BACKUP_ENCRYPTION_KEY=Fernet.generate_key()):
+                path.write_bytes(encrypt_component(plaintext))
+                self.assertNotIn(plaintext, path.read_bytes())
+                self.assertEqual(read_component(path, require_encrypted=True), plaintext)
+                damaged = bytearray(path.read_bytes()); damaged[-8] ^= 1; path.write_bytes(damaged)
+                with self.assertRaises(ValidationError): read_component(path, require_encrypted=True)
+                path.write_bytes(encrypt_component(plaintext))
+            with override_settings(BACKUP_ENCRYPTION_KEY=Fernet.generate_key()):
+                with self.assertRaises(ValidationError): read_component(path, require_encrypted=True)
+
+    @override_settings(BACKUP_ENCRYPTION_KEY="")
+    def test_missing_key_and_plaintext_in_new_format_are_rejected(self):
+        with self.assertRaises(ValidationError): encrypt_component(b"synthetic")
+        with tempfile.TemporaryDirectory(dir=".") as directory:
+            path = Path(directory) / "legacy"; path.write_bytes(b"legacy")
+            self.assertEqual(read_component(path), b"legacy")
+            with self.assertRaises(ValidationError): read_component(path, require_encrypted=True)
+
     def test_json_database_values_preserve_types(self):
         for type_code in (114, 3802):
             for value in ({"name": "Синтетический"}, [1, None], "null", None, True, 2):
@@ -91,7 +127,8 @@ class PostgreSQLBackupTests(TransactionTestCase):
             cursor.execute("CREATE SCHEMA public")
         directory = tempfile.TemporaryDirectory(); self.addCleanup(directory.cleanup)
         self.root = Path(directory.name)
-        self.override = override_settings(MEDIA_ROOT=self.root/"media", BACKUP_ROOT=self.root/"backups", RESTORE_MEDIA_ROOT=self.root/"restored")
+        from cryptography.fernet import Fernet
+        self.override = override_settings(MEDIA_ROOT=self.root/"media", BACKUP_ROOT=self.root/"backups", RESTORE_MEDIA_ROOT=self.root/"restored", BACKUP_ENCRYPTION_KEY=Fernet.generate_key())
         self.override.enable(); self.addCleanup(self.override.disable)
         self.admin = get_user_model().objects.create_user("synthetic-admin")
         self.admin.groups.add(Group.objects.get_or_create(name="Администратор")[0])
@@ -156,7 +193,7 @@ class PostgreSQLBackupTests(TransactionTestCase):
         blob = Path(settings.BACKUP_ROOT)/str(full.pk)/"files"/hashlib.sha256(original).hexdigest()
         blob.write_bytes(b"wrong")
         with self.assertRaises(ValidationError): verify_chain(full)
-        blob.write_bytes(original)
+        blob.write_bytes(encrypt_component(original))
         incremental = self.job("incremental", full)
         StorageJob.objects.filter(pk=incremental.pk).update(parent=None)
         incremental.refresh_from_db()
